@@ -40,6 +40,8 @@ if [ "$MODE" = "full" ]; then
 
   # fix: the plugin's middle play/pause button of the shade media notification has no action (composite PendingIntent value)
   python3 fix-media-buttons.py || true
+  # hide the notification-card buttons (session + foreground service stay alive to keep audio running)
+  python3 hide-media-buttons.py || true
 
   PM=node_modules/@jofr/capacitor-media-session/android/src/main/AndroidManifest.xml
   if [ -f "$PM" ]; then
@@ -119,9 +121,11 @@ if "SilentReceiver" not in m:
             <intent-filter>
                 <action android:name="com.zadalmuslim.app.SILENT_TICK" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
 """

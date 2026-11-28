@@ -67,6 +67,19 @@ public class MainActivity extends BridgeActivity {
             if (on) adhanGraceUntil = System.currentTimeMillis() + 7000;
             adhanPlaying = on;
         }
+
+        /** هل الخدمة الأصلية تشغّل الأذان الآن (لتُظهر الصفحة زر الإيقاف) */
+        @JavascriptInterface
+        public boolean nativePlaying() {
+            return AdhanService.sPlaying;
+        }
+
+        /** إيقاف أذان الخدمة الأصلية من زر الصفحة */
+        @JavascriptInterface
+        public void stopNative() {
+            sSilencedAt = System.currentTimeMillis();
+            AdhanService.stop(getApplicationContext());
+        }
     }
 
     /** تشخيص: أسباب إنهاء العملية السابقة (ApplicationExitInfo) وآخر تنبيهات نقص الذاكرة. تقرؤها الصفحة في سجل الصوت. */
@@ -417,6 +430,10 @@ public class MainActivity extends BridgeActivity {
     }
 
     private void stopAdhan(boolean force) {
+        if (force) {
+            // الأذان الأصلي (الخدمة) يُوقف أيضًا، لا صوت الصفحة وحده
+            try { sSilencedAt = System.currentTimeMillis(); AdhanService.stop(getApplicationContext()); } catch (Throwable ignored) { }
+        }
         if (!adhanPlaying) return;
         if (!force) {
             long now = System.currentTimeMillis();
@@ -438,7 +455,7 @@ public class MainActivity extends BridgeActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         int code = event.getKeyCode();
         if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && adhanPlaying) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN && (adhanPlaying || AdhanService.sPlaying)) {
                 swallowVolume = true;
                 stopAdhan(true);
                 return true;

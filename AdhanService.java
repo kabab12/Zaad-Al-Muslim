@@ -5,8 +5,10 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
@@ -20,6 +22,9 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.database.ContentObserver;
+import android.net.Uri;
+import android.provider.Settings;
 
 import androidx.core.app.NotificationCompat;
 
@@ -39,6 +44,9 @@ public class AdhanService extends Service {
     static volatile boolean sPlaying = false;
 
     private MediaPlayer mp;
+    private BroadcastReceiver volRx;
+    private ContentObserver volObs;
+    private long volArmedAt = 0;
     private MediaSession ms;
     private AudioManager am;
     private AudioFocusRequest afr;
@@ -202,6 +210,64 @@ public class AdhanService extends Service {
             ms.setActive(true);
         } catch (Throwable ignored) {
         }
+        armVolumeFallbacks();
+    }
+
+    /** احتياط: إن لم تصل الأزرار لجلسة الوسائط (بعض الهواتف) نلتقط تغيّر مستوى الصوت نفسه فنوقف الأذان */
+    private void armVolumeFallbacks() {
+        disarmVolumeFallbacks();
+        volArmedAt = System.currentTimeMillis();
+        try {
+            volRx = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, Intent i) {
+                    int t = i == null ? -1 : i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1);
+                    if (t == AudioManager.STREAM_ALARM || t == AudioManager.STREAM_MUSIC) volPressed();
+                }
+            };
+            IntentFilter f = new IntentFilter("android.media.VOLUME_CHANGED_ACTION");
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(volRx, f, Context.RECEIVER_EXPORTED);
+            else registerReceiver(volRx, f);
+        } catch (Throwable ignored) {
+            volRx = null;
+        }
+        try {
+            volObs = new ContentObserver(h) {
+                @Override
+                public void onChange(boolean selfChange, Uri uri) {
+                    String s = uri == null ? "" : uri.toString();
+                    if (s.contains("volume_alarm") || s.contains("volume_music")) volPressed();
+                }
+            };
+            getContentResolver().registerContentObserver(Settings.System.CONTENT_URI, true, volObs);
+        } catch (Throwable ignored) {
+            volObs = null;
+        }
+    }
+
+    private void disarmVolumeFallbacks() {
+        try {
+            if (volRx != null) unregisterReceiver(volRx);
+        } catch (Throwable ignored) {
+        }
+        volRx = null;
+        try {
+            if (volObs != null) getContentResolver().unregisterContentObserver(volObs);
+        } catch (Throwable ignored) {
+        }
+        volObs = null;
+    }
+
+    private void volPressed() {
+        if (!sPlaying) return;
+        if (System.currentTimeMillis() - volArmedAt < 1500) return;
+        MainActivity.sSilencedAt = System.currentTimeMillis();
+        h.post(new Runnable() {
+            @Override
+            public void run() {
+                stopSelf();
+            }
+        });
     }
 
     private void requestFocus(AudioAttributes attrs) {
@@ -238,6 +304,7 @@ public class AdhanService extends Service {
         } catch (Throwable ignored) {
         }
         mp = null;
+        disarmVolumeFallbacks();
         try {
             if (ms != null) {
                 ms.setActive(false);

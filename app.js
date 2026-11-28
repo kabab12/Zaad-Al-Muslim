@@ -677,7 +677,7 @@ async function nfSync(){
   for(const k of ks){if(nfSkip(k))continue;try{const v=await idbOp("get",k);if(v===undefined)continue;await nfPut(k,v);await idbOp("delete",k);n++}catch(e){}}
  }catch(e){}
  try{const ks=await idbKeys("adhan:c:");S.adc=S.adc||{};ks.forEach(k=>{S.adc[k.slice(8)]=1});save()}catch(e){}
- try{TFSY=0;await tfsync()}catch(e){}
+ dlcInval();try{TFSY=0;await tfsync()}catch(e){}
  NFM=0;
  try{if(n)qtoast("نُقل "+AD(n)+" ملفًا إلى مجلد ZadAlMuslim — ستبقى بعد حذف التطبيق",5000)}catch(e){}
  try{qdrows&&document.getElementById("dlrows")&&qdrows()}catch(e){}}
@@ -988,16 +988,19 @@ const KA=new Audio();KA.loop=true;KA.preload="auto";
 (function(){try{const sr=8000,n=sr*30,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);new Uint8Array(b,44).fill(128);KA.src=URL.createObjectURL(new Blob([b],{type:"audio/wav"}))}catch(e){}})();
 function kaOn(){try{if(KA.paused)KA.play().catch(()=>{})}catch(e){}}
 function kaOff(){try{if(!AP.on&&!HP.on)KA.pause()}catch(e){}}
-AU.addEventListener("playing",()=>{try{ZR.q&&(ZR.q.n=0);qms();msPS(AU);msPos()}catch(e){}});AU.onended=()=>anext();AU.onplay=AU.onpause=()=>{qplui();msPS(AU);if(!AU.paused)kaOn()};
+AU.addEventListener("playing",()=>{try{ZR.q&&(ZR.q.n=0);qms();msPS(AU);msPos()}catch(e){}});AU.onended=()=>anext();AU.onplay=AU.onpause=()=>{qplui();msPS(AU);if(!AU.paused)kaOn();else if(!AU.ended)zCancel("q",1)};
 const ZR={};
-function zRetry(kind,key,fn){const r=ZR[kind]||(ZR[kind]={n:0,key:"",tm:0,h:null,go:null});if(r.key!==key){r.key=key;r.n=0}r.n++;const d=[1000,2000,3500,6000,10000,15000][r.n-1]||20000;clearTimeout(r.tm);if(r.h){removeEventListener("online",r.h);r.h=null}
+const ZON=k=>k=="h"?!!HP.on:k=="q"?!!AP.on:true;
+let _zt=0;const zToast=(m,ms)=>{const n=Date.now();if(n-_zt<8000)return;_zt=n;qtoast(m,ms)};
+function zCancel(k,keepN){const ks=k?[k]:Object.keys(ZR);ks.forEach(x=>{const r=ZR[x];if(!r)return;clearTimeout(r.tm);r.tm=0;if(r.h){try{removeEventListener("online",r.h)}catch(e){}r.h=null}r.go=null;if(!keepN){r.n=0;r.key=""}})}
+function zRetry(kind,key,fn){if(!ZON(kind))return false;const r=ZR[kind]||(ZR[kind]={n:0,key:"",tm:0,h:null,go:null});if(r.key!==key){r.key=key;r.n=0}r.n++;const d=[1000,2000,3500,6000,10000,15000][r.n-1]||20000;clearTimeout(r.tm);if(r.h){removeEventListener("online",r.h);r.h=null}
  const go=()=>{clearTimeout(r.tm);r.tm=0;if(r.h){removeEventListener("online",r.h);r.h=null}r.go=null;try{fn()}catch(e){}};r.go=go;
- r.tm=setTimeout(()=>{if(navigator.onLine===false){r.h=()=>go();addEventListener("online",r.h,{once:true});r.tm=setTimeout(go,20000);try{if(r.n<3)qtoast("لا يوجد اتصال… سيُستأنف التشغيل تلقائيًا عند عودة الإنترنت",4500)}catch(e){}}else go()},d);
- try{if(r.n==1)qtoast("ضعف في الشبكة… نعيد المحاولة",2500);else if(r.n==8)qtoast("ما زلنا نحاول استئناف التشغيل… اضغط إيقاف إن أردت التوقف",5000)}catch(e){}return true}
-addEventListener("online",()=>{try{for(const k in ZR){const r=ZR[k];if(r&&r.tm&&r.go)r.go()}if(AP.on)apre();if(HP.on)hpre()}catch(e){}});
+ r.tm=setTimeout(()=>{if(!ZON(kind)){zCancel(kind);return}if(navigator.onLine===false){r.h=()=>go();addEventListener("online",r.h,{once:true});r.tm=setTimeout(go,20000);try{if(r.n<3&&ZON(kind))zToast("لا يوجد اتصال… سيُستأنف التشغيل تلقائيًا عند عودة الإنترنت",4500)}catch(e){}}else go()},d);
+ try{if(r.n==1)zToast("ضعف في الشبكة… نعيد المحاولة",2500);else if(r.n==8)zToast("ما زلنا نحاول استئناف التشغيل… اضغط إيقاف إن أردت التوقف",5000)}catch(e){}return true}
+addEventListener("online",()=>{try{for(const k in ZR){const r=ZR[k];if(r&&r.tm&&r.go){if(ZON(k))r.go();else zCancel(k)}}if(AP.on)apre();if(HP.on)hpre()}catch(e){}});
 AU.addEventListener("timeupdate",()=>{if(AP&&AU.currentTime>0)AP.pos=AU.currentTime});
 (function(){let n=0,lp=-1;const pr=x=>x.currentTime+(x.buffered&&x.buffered.length?x.buffered.end(x.buffered.length-1):0);setInterval(()=>{try{const q=AP.on&&!AU.paused&&!AU.ended&&AU.readyState<3&&!(ZR.q&&ZR.q.tm),h=HP.on&&!HAU.paused&&!HAU.ended&&HAU.readyState<3&&!(ZR.h&&ZR.h.tm);if(q||h){const p=pr(q?AU:HAU);if(p!==lp){lp=p;n=0}else if(++n>=3){n=0;lp=-1;if(q)AU.onerror();else HAU.onerror()}}else{n=0;lp=-1}}catch(e){}},5000)})();
-AU.onerror=()=>{if(!AP.on)return;const f=S.qrec||RLD[0],s=AP.bs?1:AP.s,a=AP.bs?1:AP.a,key=f+"|"+s+"|"+a,rr=(ZR.q&&ZR.q.key===key)?ZR.q.n:0;zRetry("q",key,()=>{if(!AP.on)return;if(SUD[f])AP.rt=AP.pos||0;aload(!SUD[f]&&murl(f,s,a)&&rr%2==1?1:0)})}
+AU.onerror=()=>{if(!AP.on||!AU.getAttribute("src"))return;const f=S.qrec||RLD[0],s=AP.bs?1:AP.s,a=AP.bs?1:AP.a,key=f+"|"+s+"|"+a,rr=(ZR.q&&ZR.q.key===key)?ZR.q.n:0;zRetry("q",key,()=>{if(!AP.on)return;if(SUD[f])AP.rt=AP.pos||0;aload(!SUD[f]&&murl(f,s,a)&&rr%2==1?1:0)})}
 const p3=n=>String(n).padStart(3,"0");
 const AFIX={"Husary_Mujawwad_128kbps":"Husary_128kbps_Mujawwad","Maher_AlMuaiqly_128kbps":"MaherAlMuaiqly128kbps"};
 const aurl=(f,s,a)=>`https://everyayah.com/data/${AFIX[f]||f}/${p3(s)}${p3(a)}.mp3`;
@@ -1044,7 +1047,7 @@ function arep(){const st=AP.st;if(!S.qrep||!st)return 0;AP.s=st[0];AP.a=st[1];AP
 function anext(){if(!AP.on)return;if(SUD[S.qrec||RLD[0]]){const s=AP.s;if(AP.end&&AP.end[0]>s&&s<114){AP.s=s+1;AP.a=1;aload();return}if(arep())return;qstop();qtoast("انتهت السورة");return}if(!AP.bs&&AP.end&&AP.s==AP.end[0]&&AP.a==AP.end[1]){if(arep())return;qstop();if(AP.end[0]==114)qtoast("تمّت الختمة، تقبّل الله منك");return}if(AP.bs){AP.bs=0;aload();return}let s=AP.s,a=AP.a+1;if(a>QD.text[s-1].length){if(AP.end&&AP.end[0]>s&&s<114){AP.s=s+1;AP.a=1;AP.bs=(s+1!=9)?1:0;aload();return}if(arep())return;qstop();qtoast(AP.end&&AP.end[0]==114?"تمّت الختمة، تقبّل الله منك":"انتهت السورة");return}AP.s=s;AP.a=a;aload()}
 function aprev(){if(!AP.on)return;if(SUD[S.qrec||RLD[0]]){if(AP.s>1){AP.s--;AP.a=1;aload()}return}if(AP.bs)AP.bs=0;else{let s=AP.s,a=AP.a-1;if(a<1){s--;if(s<1)return;a=QD.text[s-1].length}AP.s=s;AP.a=a}aload()}
 function atog(){AU.paused?AU.play():AU.pause()}
-function qstop(){const w=AP.on;try{saveRes()}catch(e){}AP.on=0;kaOff();try{apFlush()}catch(e){}try{AU.pause();AU.removeAttribute("src");AU.load()}catch(e){}qhl();qplui();if(w&&!HP.on)msClear()}
+function qstop(){const w=AP.on;try{saveRes()}catch(e){}AP.on=0;zCancel("q");try{const t=document.getElementById("qtoast");if(t)t.className=""}catch(e){}kaOff();try{apFlush()}catch(e){}try{AU.pause();AU.removeAttribute("src");AU.load()}catch(e){}qhl();qplui();if(w&&!HP.on)msClear()}
 
 /* ---- المتابعة كلمة بكلمة + التمرير التلقائي في الوضع الأفقي ---- */
 let WF={raf:0,w:-1,ak:"",key:"",wt:null,u:0,st:0,lk:""};
@@ -1210,19 +1213,18 @@ function dlSelAll(){const pre=DLF;const all=[];for(let s=1;s<=114;s++)all.push(s
 function dlSurList(ss){const l=[];ss.forEach(s=>{if(SUD[DLF])l.push([s,1]);else for(let a=1;a<=QD.text[s-1].length;a++)l.push([s,a])});return SUD[DLF]?l:qbsfix(l)}
 function dlMany(ss,label){if(ADL==2){qtoast("جارٍ الإيقاف…");return}if(!ss.length){qtoast("اختر سورة واحدة على الأقل");return}adlGo(dlSurList(ss),label,DLF)}
 function dlSelGo(){const ss=[...DLSEL].sort((a,b)=>a-b);DLSEL.clear();dlMany(ss,AD(ss.length)+" سور مختارة")}
-async function dlTen(){const pre="au:"+DLF+"/";let ks=[];try{ks=await idbKeys(pre)}catch(x){}const c={};ks.forEach(k=>{const s=+k.slice(pre.length,pre.length+3);c[s]=(c[s]||0)+1});const ss=[];for(let s=1;s<=114&&ss.length<10;s++){const t=SUD[DLF]?1:QD.text[s-1].length;if((c[s]||0)<t)ss.push(s)}if(!ss.length){qtoast("كل السور محمّلة");return}dlMany(ss,"أول "+AD(ss.length)+" سور غير محمّلة")}
+async function dlTen(){const c=(await dlcGet())[DLF]||{};const ss=[];for(let s=1;s<=114&&ss.length<10;s++){const t=SUD[DLF]?1:QD.text[s-1].length;if((c[s]||0)<t)ss.push(s)}if(!ss.length){qtoast("كل السور محمّلة");return}dlMany(ss,"أول "+AD(ss.length)+" سور غير محمّلة")}
 function qrdlall(id){
  DLF=id||S.qrec||RLD[0];const r=RC.find(x=>x[0]==DLF),nm=r?r[1]:"القارئ";
  qshow("qo-dl","تنزيل — "+nm,`<div class="dlh"><div class="dlt"><span class="dlic">⬇</span><div><b>الاستماع دون إنترنت</b><small>حمّل السور التي تريدها، أو المصحف كاملًا. يُفضّل الواي فاي، ويمكنك الإيقاف والمتابعة لاحقًا.</small></div></div><div class="dlbar"><i id="dlbi"></i></div><div class="dlst" id="adp2"></div><button class="dlgo" id="dlall" onclick="qrdlgo()">⬇ تنزيل كل السور</button></div><div class="dll" id="dlrows"></div>`);qdrows()}
 async function qdrows(){
  const ba=$("#dlall");if(ba){ba.textContent=ADL==1?"⏹ إيقاف التنزيل":"⬇ تنزيل كل السور";ba.classList.toggle("stop",ADL==1)}
- const e=$("#dlrows");if(!e)return;const pre="au:"+DLF+"/";let ks=[];try{ks=await idbKeys(pre)}catch(x){}
- const c={};ks.forEach(k=>{const s=+k.slice(pre.length,pre.length+3);c[s]=(c[s]||0)+1});
+ const e=$("#dlrows");if(!e)return;const c=(await dlcGet())[DLF]||{};
  const e2=$("#dlrows");if(!e2)return;
  e2.innerHTML=QD.names.map((n,i)=>{const s=i+1,t=SUD[DLF]?1:QD.text[i].length,d=c[s]||0,full=d>=t,run=ADL==1&&DLP&&DLP.t[s];const act=full?`<button class="dlx" onclick="qdd2(${s})" aria-label="حذف">🗑</button>`:run?`<span class="dpw" onclick="adlStop()" title="اضغط للإيقاف"><button class="dpr" id="dp${s}" style="--p:${Math.round(100*(DLP.c[s]||0)/DLP.t[s])}" aria-label="جارٍ التنزيل"></button><i></i></span>`:DLQS.has(s)?`<span class="dpw" onclick="dlUnq(${s})" title="في الانتظار — اضغط للإلغاء"><button class="dpr" style="--p:0" aria-label="في الانتظار"></button></span>`:`<button class="dlb" aria-label="تنزيل" onclick="qdlsur(${s})">⬇</button>`;return `<div class="dlr${full?" ok":""}"><span class="dln">${full?"✓":AD(s)}</span><span class="dli"><b>${n}</b><small>${full?"محمّلة · تعمل دون إنترنت":d?AD(d)+" من "+AD(t)+" آية":AD(t)+" آية"}</small>${d&&!full?`<i class="dlm"><u style="width:${Math.round(100*d/t)}%"></u></i>`:""}</span><span class="dla">${act}</span></div>`}).join("")}
 function adlStop(){if(ADL!=1)return;ADL=2;DLQ.length=0;DLQS.clear();try{localStorage.removeItem(ZJK)}catch(e){}try{ADAC&&ADAC.abort()}catch(e){}dlPoke(1);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}qtoast("أُوقف التنزيل");qdrows()}
 function qdlsur(s){adlGo(SUD[DLF]?[[s,1]]:qbsfix(Array.from({length:QD.text[s-1].length},(_,i)=>[s,i+1])),"سورة "+QD.names[s-1],DLF)}
-async function qdd2(s){try{await idbDel("au:"+DLF+"/"+p3(s)+"000")}catch(e){}for(let a=1;a<=QD.text[s-1].length;a++){try{await idbDel("au:"+DLF+"/"+p3(s)+p3(a))}catch(e){}}qdrows();qdlist()}
+async function qdd2(s){try{await idbDel("au:"+DLF+"/"+p3(s)+"000")}catch(e){}for(let a=1;a<=QD.text[s-1].length;a++){try{await idbDel("au:"+DLF+"/"+p3(s)+p3(a))}catch(e){}}dlcInval();qdrows();qdlist()}
 function qrdlgo(){
   const r=RC.find(x=>x[0]==DLF),nm=r?r[1]:"القارئ";
   if(ADL==1){adlStop();return}
@@ -1274,14 +1276,14 @@ async function adlGo(list,label,fid,resume){
  if(SUD[f]){const u=[];list.forEach(([s0])=>{if(!u.includes(s0))u.push(s0)});list=u.map(s0=>[s0,0])}const n=list.length;let done=0,fail=0,i=0,lu=0,lr=0,ln=0;DLP={t:{},c:{}};list.forEach(([s0])=>{DLP.t[s0]=(DLP.t[s0]||0)+1});
  let have=new Set();try{have=new Set(await idbKeys("au:"+f+"/"))}catch(e){}
  const todo=[];list.forEach(x=>{if(have.has("au:"+f+"/"+p3(x[0])+p3(x[1]))){done++;DLP.c[x[0]]=(DLP.c[x[0]]||0)+1}else todo.push(x)});const m=todo.length;
- const upd=force=>{const now=Date.now();if(!force&&now-lu<300&&done<n)return;lu=now;for(const k in DLP.t){const e=document.getElementById("dp"+k);if(e)e.style.setProperty("--p",Math.round(100*(DLP.c[k]||0)/DLP.t[k]))}if(now-lr>2500){lr=now;qdrows()}const bi=document.getElementById("dlbi");if(bi)bi.style.width=Math.round(100*done/(n||1))+"%";const st=ADW==1?" · ⏸ بانتظار الشبكة…":ADW==2?" · الشبكة ضعيفة — إعادة المحاولة…":"";const h=`${label}: ${AD(done)} / ${AD(n)}${fail?` · فشل ${AD(fail)}`:""}${st} <button onclick="adlStop()">إيقاف</button>`;adpSet(h);if(force||now-ln>1200){ln=now;const pc=Math.round(100*done/(n||1));dlNat("تنزيل: "+label,ADW==1?"بانتظار الشبكة… "+done+" من "+n:done+" من "+n+" ("+pc+"%)",ADW==1?-1:pc)}};
+ const upd=force=>{const now=Date.now();if(!force&&now-lu<300&&done<n)return;lu=now;for(const k in DLP.t){const e=document.getElementById("dp"+k);if(e)e.style.setProperty("--p",Math.round(100*(DLP.c[k]||0)/DLP.t[k]))}if(now-lr>4000){lr=now;qdrows()}const bi=document.getElementById("dlbi");if(bi)bi.style.width=Math.round(100*done/(n||1))+"%";const st=ADW==1?" · ⏸ بانتظار الشبكة…":ADW==2?" · الشبكة ضعيفة — إعادة المحاولة…":"";const h=`${label}: ${AD(done)} / ${AD(n)}${fail?` · فشل ${AD(fail)}`:""}${st} <button onclick="adlStop()">إيقاف</button>`;adpSet(h);if(force||now-ln>1200){ln=now;const pc=Math.round(100*done/(n||1));dlNat("تنزيل: "+label,ADW==1?"بانتظار الشبكة… "+done+" من "+n:done+" من "+n+" ("+pc+"%)",ADW==1?-1:pc)}};
  const w=async()=>{while(ADL==1&&i<m){
   const [s,a]=todo[i++],k="au:"+f+"/"+p3(s)+p3(a),big=!!SUD[f],u=big?SUD[f][1]+p3(s)+(SUD[f][2]||"")+".mp3":aurl(f,s,a);
   let ne=0,hr=0,ok=false,bad=false;
   while(ADL==1){
    if(!dlNet()){if(ADW!=1){ADW=1;upd(1)}await dlSleep(1500);continue}
    if(ADW==1){ADW=0;upd(1)}
-   try{const b=await dlGet(u,k,big,ADAC.signal);await idbSet(k,b);if(big){try{await idbOp("delete","ap:"+k)}catch(x){}}ok=true;break}
+   try{const b=await dlGet(u,k,big,ADAC.signal);await idbSet(k,b);dlcAdd(f,s);if(big){try{await idbOp("delete","ap:"+k)}catch(x){}}ok=true;break}
    catch(e){
     if(ADL!=1)break;
     const msg=String(e&&e.message||e);ADERR=msg;
@@ -1300,14 +1302,21 @@ async function adlGo(list,label,fid,resume){
  adpSet(ok?`اكتمل تحميل ${label} — يعمل دون إنترنت`:us?`أُوقف التحميل (${AD(done)} من ${AD(n)}). يمكنك المتابعة لاحقًا.`:`توقّف التحميل (${AD(done)} من ${AD(n)}). تحقق من الاتصال ثم أعد المحاولة.${ADERR?" ["+ADERR+"]":""}`,1);
  qdlist();qdrows();
  if(ok&&DLQ.length){const q=DLQ.shift();DLQS.clear();DLQ.forEach(x=>x[0].forEach(y=>DLQS.add(y[0])));Promise.resolve().then(()=>adlGo(q[0],q[1],q[2]))}else{DLQ.length=0;DLQS.clear();dlPersist();dlNatEnd(us?"":"زاد المسلم",us?"":ok?"اكتمل تحميل "+label:"توقّف التنزيل ("+done+" من "+n+")");qdrows()}}
-async function dlHideFull(){try{const ks=await idbKeys("au:"),c={};ks.forEach(k=>{const m=/^au:(.+)\/(\d{3})(\d{3})$/.exec(k);if(!m)return;const o=c[m[1]]||(c[m[1]]={});o[+m[2]]=(o[+m[2]]||0)+1});
+/* عدّاد الملفات المحمّلة (مخبّأ): مسح واحد للمفاتيح بدل مسح كل الصوتيات في كل رسم للشاشة */
+let DLC=null,DLCP=null,DLCT=0;
+function dlcInval(){DLC=null;DLCT=0}
+function dlcAdd(f,s){if(!DLC)return;const o=DLC[f]||(DLC[f]={});o[s]=(o[s]||0)+1}
+function dlcGet(){
+ if(DLC&&Date.now()-DLCT<60000)return Promise.resolve(DLC);
+ if(DLCP)return DLCP;
+ return DLCP=(async()=>{const c={};try{const ks=await idbKeys("au:");for(let i=0;i<ks.length;i++){const m=/^au:(.+)\/(\d{3})(\d{3})$/.exec(ks[i]);if(m){const o=c[m[1]]||(c[m[1]]={});o[+m[2]]=(o[+m[2]]||0)+1}if(i%4000==3999)await new Promise(r=>setTimeout(r,0))}}catch(e){}DLC=c;DLCT=Date.now();DLCP=null;return c})()}
+async function dlHideFull(){try{const c=await dlcGet();
  document.querySelectorAll("button[data-dl]").forEach(b=>{const id=b.dataset.dl=="cur"?(S.qrec||RLD[0]):b.dataset.dl,d=c[id];if(!d)return;let full=true;for(let s=1;s<=114;s++){const t=SUD[id]?1:QD.text[s-1].length;if((d[s]||0)<t){full=false;break}}if(full){const sp=document.createElement("span");sp.textContent="✓ محمّل";sp.style.cssText="color:#1e9e57;font-weight:bold;font-size:.85em;white-space:nowrap;flex:none";b.replaceWith(sp)}})}catch(e){}}
 async function qdlist(){
- dlHideFull();const e=$("#adl");if(!e)return;const f=S.qrec||RLD[0],pre="au:"+f+"/";let ks=[];try{ks=await idbKeys(pre)}catch(x){}
- const c={};ks.forEach(k=>{const s=+k.slice(pre.length,pre.length+3);c[s]=(c[s]||0)+1});
+ dlHideFull();const e=$("#adl");if(!e)return;const f=S.qrec||RLD[0];const c=(await dlcGet())[f]||{};
  const rows=Object.keys(c).map(Number).sort((a,b)=>a-b).map(s=>{const t=SUD[f]?1:QD.text[s-1].length;return `<div class="row"><span>${QD.names[s-1]} <span class="mu">${c[s]>=t?"كاملة":AD(c[s])+" من "+AD(t)}</span></span><button onclick="qdd(${s})">حذف</button></div>`}).join("");
  const e2=$("#adl");if(e2)e2.innerHTML=rows?`<div class="mu" style="margin:8px 0 4px">المحمّل لهذا القارئ</div>${rows}`:""}
-async function qdd(s){const f=S.qrec||RLD[0];try{await idbDel("au:"+f+"/"+p3(s)+"000")}catch(e){}for(let a=1;a<=QD.text[s-1].length;a++){try{await idbDel("au:"+f+"/"+p3(s)+p3(a))}catch(e){}}qdlist()}
+async function qdd(s){const f=S.qrec||RLD[0];try{await idbDel("au:"+f+"/"+p3(s)+"000")}catch(e){}for(let a=1;a<=QD.text[s-1].length;a++){try{await idbDel("au:"+f+"/"+p3(s)+p3(a))}catch(e){}}dlcInval();qdlist()}
 /* ---- المكتبة (التفاسير) ---- */
 async function tfres(force){
  if(TFR&&!force)return TFR;
@@ -2391,19 +2400,24 @@ setTimeout(()=>{try{const b=slB();if(!b)return;let h=false;try{h=b.has()}catch(e
 function slAll(days){const out=[],b=new Date(),now=Date.now();
  for(let k=-1;k<=days;k++){const d=new Date(b.getFullYear(),b.getMonth(),b.getDate()+k,12,0,0);
   try{slWin(d).forEach(w=>{if(w.on&&+w.e>now-6e4)out.push([+w.s,+w.e,w.n])})}catch(e){}}
- out.sort((x,y)=>x[0]-y[0]);return out.slice(0,80)}
+ out.sort((x,y)=>x[0]-y[0]);return out.slice(0,200)}
 let SLSIG="";
 /* يرسل النوافذ إلى الجزء الأصلي الذي يضبط منبّهات دقيقة للبداية والنهاية فتعمل والتطبيق مغلق */
 function slPush(force){const b=slB();if(!b||typeof b.schedule!=="function")return false;
- const w=slS().on?slAll(10):[],sig=JSON.stringify(w);
+ const w=slS().on?slAll(30):[],sig=JSON.stringify(w);
  if(!force&&sig===SLSIG)return true;
  try{if(b.schedule(sig)!==false){SLSIG=sig;return true}}catch(e){}
  return false}
 function slSync(){setTimeout(()=>{try{slTick()}catch(e){}},60)}
+/* نافذة صمت فاتت دون تفعيل (والإذن ممنوح): نبلّغ مرة في اليوم بسبب محتمل بدل أن يمرّ الأمر صامتًا */
+function slMiss(b){if(typeof b.missedInfo!=="function")return;let i="";try{i=b.missedInfo()}catch(e){}if(!i)return;
+ const dk=new Date().toDateString(),p=i.split("|");try{b.ackMissed()}catch(e){}
+ if(S.silMiss===dk)return;S.silMiss=dk;save();
+ ntFire("⚠ فاتتك نافذة صمت وقت "+(p[1]||"الصلاة"),"لم يتمكّن التطبيق من تفعيل الصامت في وقته"+(+p[0]>1?" ("+p[0]+" مرات)":"")+". غالبًا أوقف النظام التطبيق في الخلفية. افتح «حالة الجدولة والسجل» في صفحة الصامت، وامنح التطبيق «التشغيل التلقائي» و«بلا قيود» للبطارية.","slmiss","nt")}
 function slTick(){const b=slB();
  if(b&&typeof b.schedule==="function"){
   /* النسخة الأصلية هي المرجع: هي التي تفعّل الصمت وتفكّه في وقته ولو كان التطبيق مغلقًا */
-  const c=slS();slPush();try{b.reconcile()}catch(e){}
+  const c=slS();slPush();try{b.reconcile()}catch(e){}try{slMiss(b)}catch(e){}
   if(c.on){let h=false;try{h=b.has()}catch(e){}
    if(!h){const n=Date.now(),w=slAll(0).find(x=>n>=x[0]&&n<x[1]);
     const dk=new Date().toDateString();if(w&&S.silWarn!==dk){S.silWarn=dk;save();ntFire("⚠ الوضع الصامت للصلوات لا يعمل","امنح التطبيق إذن «عدم الإزعاج». اضغط لفتح صفحة الحل.","pb","pb")}}}
@@ -2440,7 +2454,7 @@ function sl(){
  const head=`<div class="card slh${c.on?" on":""}"><div class="set" style="margin:0"><span class="slt1"><b>الصمت التلقائي وقت الصلاة</b><span class="mu">${c.on?"يعمل تلقائيًا بعد كل أذان، وتوقفه متى شئت":"متوقف — لن يغيّر التطبيق وضع هاتفك"}</span></span>${sw(c.on,"slSet('on',this.checked?1:0,1)")}</div>${c.on?`<div style="margin-top:8px">${chip}</div>`:""}</div>`;
  if(!c.on){$("#m").innerHTML=`<div class="pbslot">${pbHtml()}</div><div class="card"><h1 style="margin:0">الوضع الصامت</h1></div>${head}<div class="mu" style="padding:4px 10px;line-height:1.9">فعّل المفتاح ليُسكت التطبيق هاتفك بعد الأذان بدقائق، ثم يعيد وضعه الأصلي بعد انتهاء المدة.</div>`;return}
  const au=c.auto?SLN.map((p,i)=>`<div class="slr"><b>${p[1]}</b><span>بعد الأذان بـ${mn(SLP[i][0])}</span><i>صمت ${mn(SLP[i][1])}</i></div>`).join(""):"";
- const tools=b&&typeof b.release==="function"?`<div class="card"><div class="slbt"><button class="gdl" onclick="slRel()">🔓 فك الصمت الآن</button><button onclick="slSt()">ℹ حالة الجدولة</button></div><div class="mu" style="margin-top:6px">إن بقي هاتفك صامتًا بعد وقت الصلاة اضغط «فك الصمت الآن».</div></div>`:"";
+ const tools=b&&typeof b.release==="function"?`<div class="card"><div class="slbt"><button class="gdl" onclick="slRel()">🔓 فك الصمت الآن</button><button onclick="slSt()">ℹ حالة الجدولة والسجل</button></div><div class="mu" style="margin-top:6px">إن بقي هاتفك صامتًا بعد وقت الصلاة اضغط «فك الصمت الآن».</div></div>`:"";
  const ps=c.mode=="all"?`<div class="card"><div class="lh">الضبط الكلي</div><div class="set"><span>الأوقات المقترحة لكل صلاة</span>${sw(c.auto,"slSet('auto',this.checked?1:0,1)")}</div>${c.auto?`<div class="slt">${au}</div><div class="mu" style="margin-top:6px">أقل بدء للصمت بعد الأذان ٥ دقائق. المغرب بعد الأذان بـ٥ دقائق ويستمر ٣٠ دقيقة، والجمعة بعد الأذان بـ١٠ دقائق وتستمر ساعة ونصف.</div>`:slCtl(c.g,"slG")}</div>`
   :SLN.map((p,i)=>{const q=c.pr[i];return`<div class="card"><div class="set" style="margin:0"><span class="lh" style="margin:0">${p[1]}</span>${sw(q.on,"slP("+i+",'on',this.checked?1:0)")}</div>${q.on?`<div style="margin-top:8px">${slCtl(q,"slP.bind(null,"+i+")")}</div>`:""}</div>`}).join("");
  const fr=`<div class="card"><div class="set" style="margin:0"><span class="lh" style="margin:0">الجمعة <span class="mu">(بدل الظهر)</span></span>${c.mode=="each"?sw(c.fr.on,"slF('on',this.checked?1:0)"):""}</div>${c.mode=="all"||c.fr.on?`<div style="margin-top:8px">${slFc(c.fr)}</div>`:""}</div>`;
@@ -2458,9 +2472,13 @@ const adS=()=>{if(!S.ad)S.ad={on:1,m:"noreen",pr:[1,1,1,1,1],vol:1,fn:""};if(!S.
 window.adNativeOk=function(){try{const c=adS(),B=window.AdhanScreen;return !!(B&&B.hasRaw&&B.cfg&&typeof ADEMB!="undefined"&&ADEMB[c.m]&&B.hasRaw(c.m))}catch(e){return false}};
 const adNat=()=>(!!window.__adNat||adNativeOk())&&typeof ADEMB!="undefined"&&!!ADEMB[adS().m];
 const ADA=new Audio();ADA.preload="none";let adUrl="",adPlaying=0;
-function adBtn(on){let b=$("#adstop");if(!b){b=document.createElement("button");b.id="adstop";b.textContent="⏹ إيقاف الأذان";b.onclick=adStop;document.body.appendChild(b)}b.classList.toggle("on",!!on);try{if(window.AdhanNative)AdhanNative.setPlaying(!!on)}catch(e){}}
+function adBtn(on){let b=$("#adstop");if(!b){b=document.createElement("button");b.id="adstop";b.textContent="⏹ إيقاف الأذان";b.onclick=adStopAll;document.body.appendChild(b)}b.classList.toggle("on",!!on);try{if(window.AdhanNative)AdhanNative.setPlaying(!!on)}catch(e){}}
 function adStop(){try{ADA.pause();ADA.removeAttribute("src");ADA.load()}catch(e){}adPlaying=0;adBtn(0);if(adUrl){try{URL.revokeObjectURL(adUrl)}catch(e){}adUrl=""}}
 ADA.onended=()=>{adPlaying=0;adBtn(0);};window.adStopNative=function(){if(adPlaying)adStop();try{window.AdhanScreen&&AdhanScreen.stopSound()}catch(e){}return 1};
+/* زر «إيقاف الأذان» داخل التطبيق: يظهر أيضًا حين تشغّل الخدمة الأصلية الأذان (والتطبيق مفتوح) ويوقفها */
+let adNatOn=false;
+function adStopAll(){try{window.AdhanNative&&AdhanNative.stopNative&&AdhanNative.stopNative()}catch(e){}adStop();adBtn(0)}
+setInterval(()=>{try{if(!window.AdhanNative||!AdhanNative.nativePlaying)return;const n=!!AdhanNative.nativePlaying();if(n===adNatOn)return;adNatOn=n;if(n)adBtn(1);else if(!adPlaying)adBtn(0)}catch(e){}},1000);
 let adFb=0;
 async function adFallback(){adFb=1;adStop();qtoast("تعذّر تحميل صوت هذا المؤذن من الإنترنت، فشُغِّل أذان نورين المضمّن بدلًا منه.",7000);
  if(typeof ADEMB=="undefined"||!ADEMB.noreen)return false;
@@ -2694,11 +2712,26 @@ async function hplay(c,i){
  hms();hui()}
 function hms(){if(!HP.on)return;msSet(CHN(HP.c),"حصن المسلم · "+AD(HP.i+1)+" / "+AD(HD[HP.c].length),{play:(()=>{const p=HAU.play();if(p&&p.catch)p.catch(()=>setTimeout(()=>{try{HAU.play().catch(()=>{})}catch(e){}},400))}),pause:()=>{try{HAU.pause()}catch(e){}},prev:()=>{if(HP.i>0){hshow(HP.c,HP.i-1);hplay(HP.c,HP.i-1)}},next:hnext,stop:hstop})}
 function hnext(){if(!HP.on)return;if(HP.i<HD[HP.c].length-1){hshow(HP.c,HP.i+1);hplay(HP.c,HP.i+1)}else{hstop();qtoast("انتهى الباب",3000)}}
-function hstop(){const w=HP.on;HP.on=0;kaOff();HP.t=0;try{hpFlush()}catch(e){}try{HAU.pause();HAU.removeAttribute("src");HAU.load()}catch(e){}hui();if(w&&!AP.on)msClear()}
+function hstop(){const w=HP.on;HP.on=0;kaOff();HP.t=0;zCancel("h");try{const t=document.getElementById("qtoast");if(t)t.className=""}catch(e){}try{hpFlush()}catch(e){}try{HAU.pause();HAU.removeAttribute("src");HAU.load()}catch(e){}hui();if(w&&!AP.on)msClear()}
 function hpt(){if(HP.on&&HP.c==cc&&HP.i==ci){HAU.paused?HAU.play():HAU.pause()}else hplay(cc,ci)}
 HAU.onended=()=>hnext();
-HAU.addEventListener("playing",()=>{try{ZR.h&&(ZR.h.n=0);hms();msPS(HAU)}catch(e){}});HAU.onplay=HAU.onpause=()=>{hui();msPS(HAU);if(!HAU.paused)kaOn()};
-HAU.onerror=()=>{if(!HP.on)return;const c=HP.c,i=HP.i;zRetry("h",c+"|"+i,()=>{if(!HP.on||HP.c!=c||HP.i!=i)return;hplay(c,i)})};
+HAU.addEventListener("playing",()=>{try{ZR.h&&(ZR.h.n=0);hms();msPS(HAU)}catch(e){}});HAU.onplay=HAU.onpause=()=>{hui();msPS(HAU);if(!HAU.paused)kaOn();else if(!HAU.ended)zCancel("h",1)};
+HAU.onerror=()=>{if(!HP.on||!HAU.getAttribute("src"))return;const c=HP.c,i=HP.i;zRetry("h",c+"|"+i,()=>{if(!HP.on||HP.c!=c||HP.i!=i)return;hplay(c,i)})};
+
+/* ---- حارس التشغيل في الخلفية: إن تعثّر الانتقال بين الآيات يستأنف التشغيل (ولا يتجاوز إيقاف المستخدم) ---- */
+const ZUP={q:{up:0,n:0,t:0},h:{up:0,n:0,t:0}};
+(function(){
+ const w=(el,st)=>{const p=el.pause,pl=el.play;el.pause=function(){st.up=1;return p.apply(el,arguments)};el.play=function(){st.up=0;return pl.apply(el,arguments)};el.addEventListener("playing",()=>{st.n=0})};
+ w(AU,ZUP.q);w(HAU,ZUP.h);
+ const chk=(el,on,tm,st,zk,fn,lg)=>{const now=Date.now();
+  if(!on||!el.paused||el.ended||st.up||!el.getAttribute("src")||now-(tm||0)<3000||now<st.t||(ZR[zk]&&ZR[zk].tm))return;
+  if(el.currentTime>1.5&&!el.error)return;
+  st.n++;st.t=now+Math.min(30000,2000*st.n);try{window.__zlog&&window.__zlog("bg-resume "+lg+" #"+st.n)}catch(e){}fn()};
+ setInterval(()=>{try{
+  if((AP.on||HP.on)&&KA.paused)kaOn();
+  chk(AU,AP.on,AP.t,ZUP.q,"q",()=>qresume(0),"q");
+  chk(HAU,HP.on,HP.t,ZUP.h,"h",()=>{if(HAU.error)hplay(HP.c,HP.i);else{const p=HAU.play();if(p&&p.catch)p.catch(()=>{})}},"h")
+ }catch(e){}},2000)})();
 
 /* ---- حفظ تلقائي: التفاسير الثلاثة + ثلاثة أذانات في ذاكرة التطبيق ---- */
 const ADK=["noreen","afasy","mala","bukhari","aqsa"];

@@ -1,0 +1,82 @@
+#qv.qrd #qpg{justify-content:flex-start!important;overflow-y:auto!important}#qtoast{white-space:pre-line}
+/* درجات التكبير ونمط «قراءة مثل آية» فقط (#qv.qrd) — الصفحة الكاملة ١٥ سطرًا لا تتأثر:
+   سمك حدّ الحرف يتناسب مع حجم الخط (كان 0.3px ثابتًا فيبدو الخط أنحف كلما كبّرته)،
+   ونمط القراءة يأخذ التمدّد الرأسي نفسه الذي في صفحة المصحف */
+#qv.qrd #qtx .v{-webkit-text-stroke:.0125em currentColor}
+#qv.qrd.qold #qtx .ml:not(.qb):not(.qbs){transform:scaleY(1.08)}
+/* «لا» بخط النظام العربي في درجات التكبير ونمط القراءة فقط */
+#qv.qrd #qtx .lg{font-family:inherit;font-weight:inherit;-webkit-text-stroke:inherit}
+
+/* حصن المسلم: الوضع الأفقي — النص يتمرّر في عموده وزر العدّ بجانبه بدل أن ينكمش النص إلى صفر */
+.hz{display:flex;flex-direction:column;height:100%;min-height:0;gap:8px}
+#rc{touch-action:pan-y}
+/* ثلثان للذكر (يتمرّر إن طال) وثلث للعدّ: أي لمسة داخل الثلث تُحسب */
+.hz>#rc{flex:1 1 0;min-height:0;overflow-y:auto!important}
+.hz>.hzt{flex:0 0 33.333%;width:100%!important;height:auto!important;margin:0!important;border-radius:22px;font-size:2.4em;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+.hz>.hzt .hzhint{display:block;font-size:.26em;opacity:.8;margin-top:2px}
+@media (max-width:400px){.hz>.hzb .mu{display:none}}
+@media (orientation:landscape) and (max-height:700px){
+.hz{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px 14px;height:100%;min-height:0}
+.hz>.hzb{grid-column:1/-1;grid-row:1}
+.hz>#rc{grid-column:1;grid-row:2;min-height:0;overflow-y:auto!important}
+.hz>.hzt{grid-column:2;grid-row:2;align-self:stretch;flex:none}
+}
+.hm .wdc{margin-bottom:0}
+
+/* تصغير عدّاد رمضان والورد اليومي في الشاشة الرئيسية */
+.rmc{padding:8px 12px 8px;margin-bottom:8px;border-radius:18px}
+.rmc .rmm{margin-top:2px;line-height:0;animation:rmg 3.6s ease-in-out infinite!important}.rmc .rmm svg{width:100px!important;height:100px!important}
+.rmc .rmt1{font-size:.76em}.rmc .rmb1{font-size:1em;margin-top:0}.rmc .rmf1{font-size:.62em;margin-top:4px}
+.rmc .rmbar{height:5px;margin:6px 6px 0}
+.hm-wird,.hm-az{padding:8px 12px!important;gap:10px;border-radius:16px}
+.hm-wi,.hm-ai{width:34px;height:34px;border-radius:11px;font-size:1.1em}.hm-wi svg{width:19px;height:19px}
+.hm-wt b,.hm-at b{font-size:.92em!important}.hm-wt span,.hm-at span{font-size:.7em!important}
+.hm-bar{height:4px;margin-top:4px}.hm-go{font-size:1.3em}
+
+/* عدّاد رمضان: هلال ذهبي، الرقم في تجويفه، حركة خفيفة، والنص يظهر بعد 5 ث ويبقى 10 ث */
+.rmp{display:flex;align-items:center;direction:rtl;margin:0 4px 6px 0;-webkit-tap-highlight-color:transparent}
+.rmp .rmpc{flex:none;position:relative;width:56px;height:50px;animation:rmpf 4.5s ease-in-out infinite;filter:drop-shadow(0 2px 4px rgba(201,146,44,.35))}
+.rmp .rmpc svg{display:block;width:100%;height:100%}
+.rmp .rmpc b{position:absolute;top:0;bottom:0;left:0;width:70%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-weight:900;font-size:1.25em;color:var(--tx,#1d2b25);font-variant-numeric:tabular-nums}
+.rmp .rmpc b.s{font-size:.8em}
+.rmp .rmpc b small{font-size:.5em;font-weight:800;margin-top:1px;color:var(--tx,#1d2b25)}
+.rmp .rmpt{margin-right:2px;padding:0 12px;height:28px;display:flex;align-items:center;background:var(--card,#fff);color:var(--tx,#1d2b25);border:1px solid var(--bd,rgba(0,0,0,.12));border-radius:99px;font-weight:800;font-size:.78em;box-shadow:0 2px 8px rgba(0,0,0,.08);white-space:nowrap;opacity:0;animation:rmpt 15s linear infinite}
+@keyframes rmpf{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@keyframes rmpt{0%,33%{opacity:0;transform:translateX(10px)}37%,94%{opacity:1;transform:none}100%{opacity:0;transform:translateX(10px)}}
+@media (prefers-reduced-motion:reduce){.rmp .rmpc{animation:none}}
+
+/* العدّاد داخل البطاقة الخضراء، في الفراغ العلوي بجانب التحية */
+.hm-hero .rmp{position:static;margin:0 0 4px;z-index:2}
+.hm-hero .rmp .rmpc{width:42px;height:38px}
+.hm-hero .rmp .rmpc b{color:#fff;font-size:.92em}
+.hm-hero .rmp .rmpc b small{color:#ffe9a8;font-size:.5em;margin-top:0}
+.hm-hero .rmp .rmpt{height:22px;padding:0 8px;font-size:.64em;margin-right:0;background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3);box-shadow:none;backdrop-filter:blur(2px)}
+
+/* الورد اليومي: بطاقة مصغّرة بلا أحمر وعبارة متغيّرة */
+.wdc{padding:9px 13px!important;border-radius:16px!important;margin-bottom:10px!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 3px 10px rgba(13,59,58,.22)!important}
+.wdc .wdh{gap:10px}.wdc .wdt{font-size:.92em;white-space:nowrap}
+.wdc .wdphr{font-size:.78em;font-weight:700;color:#ffe9a8;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:wdph .6s ease}
+@keyframes wdph{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.wdc .wdp{height:4px;margin:7px 0 0}
+
+/* الشروق في الشاشة الرئيسية: ست خانات بدل خمس */
+.hm-ps .hm-pc{font-size:.66em!important;padding:9px 0!important}
+.hm-pc.sr{background:transparent!important;border-style:dashed!important}
+.hm-pc.sr span::before{content:"☀ ";font-size:.9em}
+
+/* تنبيه مشاكل الأذان: أحمر هادئ وغير مزعج */
+.adw{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 12px;padding:8px 12px;border-radius:12px;background:rgba(198,40,40,.08);border:1px solid rgba(198,40,40,.3);color:#b3261e;font-size:.8em;line-height:1.6;cursor:pointer}
+.adw i{font-style:normal;opacity:.65;padding:0 4px;font-size:1.1em}
+.adc.bad{border-inline-start:3px solid #c62828}.adc.warn{border-inline-start:3px solid #e08a00}.adc.ok{border-inline-start:3px solid #2e9e6b}.adc.info{border-inline-start:3px solid #4a7fb5}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .adw{color:#ffb4ab;background:rgba(255,120,110,.1);border-color:rgba(255,120,110,.3)}}
+:root[data-theme="dark"] .adw{color:#ffb4ab;background:rgba(255,120,110,.1);border-color:rgba(255,120,110,.3)}
+
+/* وضوح أرقام الآيات (v2): شكل الدائرة ولون الرقم يتبعان لون المصحف المختار لا مظهر النظام */
+#qtx .vn,#qtx .vn b{-webkit-text-stroke:0!important}
+#qv .vn,#qtx .vn{width:1.3em!important;height:1.4em!important}
+#qv .vn b,#qtx .vn b,.vn b{font:800 .54em "Noto Naskh Arabic","Noto Sans Arabic",Tahoma,sans-serif!important;letter-spacing:0;padding-top:.04em;text-shadow:none}
+#qv:not([data-qc="dark"]):not(.qold){--mk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130'%3E%3Cg fill='none' stroke='%235a4129' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M31 29C28 21 34 14 41 17 43 8 57 8 59 17 66 14 72 21 69 29Z' fill='%23c5bbaf' stroke-width='1.500'/%3E%3Cpath d='M40 22C44 18 56 18 60 22' stroke='%238d6c49' stroke-width='1.100'/%3E%3Ccircle cx='50' cy='20' r='3.2' fill='%238d6c49' stroke='none'/%3E%3Cellipse cx='50' cy='68' rx='46' ry='42' stroke-width='2.200'/%3E%3Cellipse cx='50' cy='68' rx='43.500' ry='39.500' stroke='%23a58a66' stroke-width='.7'/%3E%3Cpath d='M17 56C21 41 37 37 45 46C47 40 53 40 55 46C63 37 79 41 83 56' stroke-width='1.500'/%3E%3Cpath d='M27 51C27 44 37 43 38 49' stroke-width='1.200'/%3E%3Cpath d='M73 51C73 44 63 43 62 49' stroke-width='1.200'/%3E%3Cpath d='M36 41C40 37 46 37 48 41' stroke-width='1.100'/%3E%3Cpath d='M64 41C60 37 54 37 52 41' stroke-width='1.100'/%3E%3Cpath d='M17 80C21 95 37 99 45 90C47 96 53 96 55 90C63 99 79 95 83 80' stroke-width='1.500'/%3E%3Cpath d='M27 85C27 92 37 93 38 87' stroke-width='1.200'/%3E%3Cpath d='M73 85C73 92 63 93 62 87' stroke-width='1.200'/%3E%3Cpath d='M36 95C40 99 46 99 48 95' stroke-width='1.100'/%3E%3Cpath d='M64 95C60 99 54 99 52 95' stroke-width='1.100'/%3E%3Cellipse cx='50' cy='68' rx='42' ry='24' fill='%23c5bbaf' stroke-width='2'/%3E%3Cpath d='M32 105C30 113 36 119 42 117 44 124 56 124 58 117 64 119 70 113 68 105Z' fill='%23c5bbaf' stroke-width='1.500'/%3E%3Ccircle cx='50' cy='114' r='2.500' fill='%238d6c49' stroke='none'/%3E%3C/g%3E%3C/svg%3E")!important}
+#qv:not([data-qc="dark"]).qold,#qv[data-qc="dark"].qold{--mk:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22%23e5d6bd%22 stroke=%22%23a98b5d%22 stroke-width=%221.6%22%3E%3Ccircle cx=%2250%22 cy=%226.5%22 r=%224.6%22/%3E%3Ccircle cx=%2241.5%22 cy=%2210%22 r=%223.4%22/%3E%3Ccircle cx=%2258.5%22 cy=%2210%22 r=%223.4%22/%3E%3Ccircle cx=%2250%22 cy=%2293.5%22 r=%224.6%22/%3E%3Ccircle cx=%2241.5%22 cy=%2290%22 r=%223.4%22/%3E%3Ccircle cx=%2258.5%22 cy=%2290%22 r=%223.4%22/%3E%3C/g%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23f3e9d6%22 stroke=%22%23a98b5d%22 stroke-width=%222.4%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2235.5%22 fill=%22none%22 stroke=%22%23a98b5d%22 stroke-width=%221.2%22/%3E%3Cg fill=%22none%22 stroke=%22%23a98b5d%22 stroke-width=%221.7%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M22 41C24 29 38 24 47 31C50 34 48 39 44 38C41 37 42 33 45 33%22/%3E%3Cpath d=%22M22 41C24 29 38 24 47 31C50 34 48 39 44 38C41 37 42 33 45 33%22 transform=%22translate(100 0) scale(-1 1)%22/%3E%3Cpath d=%22M22 41C24 29 38 24 47 31C50 34 48 39 44 38C41 37 42 33 45 33%22 transform=%22translate(0 100) scale(1 -1)%22/%3E%3Cpath d=%22M22 41C24 29 38 24 47 31C50 34 48 39 44 38C41 37 42 33 45 33%22 transform=%22translate(100 100) scale(-1 -1)%22/%3E%3C/g%3E%3Cellipse cx=%2250%22 cy=%2250%22 rx=%2231%22 ry=%2219%22 fill=%22%23e9dcc4%22 stroke=%22%23a98b5d%22 stroke-width=%221.6%22/%3E%3C/svg%3E")!important}
+#qv[data-qc="dark"]:not(.qold){--mk:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cg fill=%22%233a3a3f%22 stroke=%22%238e8e95%22 stroke-width=%221.6%22%3E%3Ccircle cx=%2250%22 cy=%226.5%22 r=%224.6%22/%3E%3Ccircle cx=%2241.5%22 cy=%2210%22 r=%223.4%22/%3E%3Ccircle cx=%2258.5%22 cy=%2210%22 r=%223.4%22/%3E%3Ccircle cx=%2250%22 cy=%2293.5%22 r=%224.6%22/%3E%3Ccircle cx=%2241.5%22 cy=%2290%22 r=%223.4%22/%3E%3Ccircle cx=%2258.5%22 cy=%2290%22 r=%223.4%22/%3E%3C/g%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23303034%22 stroke=%22%238e8e95%22 stroke-width=%222.4%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2235.5%22 fill=%22none%22 stroke=%22%238e8e95%22 stroke-width=%221.2%22/%3E%3Cg fill=%22none%22 stroke=%22%238e8e95%22 stroke-width=%221.7%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M22 41C24 29 38 24 47 31C50 34 48 39 44 38C41 37 42 33 45 33%22/%3E%3Cpath d=%22M22 41C24 29 38 24 47 31C50 34 48 39 44 38C41 37 42 33 45 33%22 transform=%22translate(100 0) scale(-1 1)%22/%3E%3Cpath d=%22M22 41C24 29 38 24 47 31C50 34 48 39 44 38C41 37 42 33 45 33%22 transform=%22translate(0 100) scale(1 -1)%22/%3E%3Cpath d=%22M22 41C24 29 38 24 47 31C50 34 48 39 44 38C41 37 42 33 45 33%22 transform=%22translate(100 100) scale(-1 -1)%22/%3E%3C/g%3E%3Cellipse cx=%2250%22 cy=%2250%22 rx=%2231%22 ry=%2219%22 fill=%22%2326262a%22 stroke=%22%238e8e95%22 stroke-width=%221.6%22/%3E%3C/svg%3E")!important}
+#qv .vn b{color:#2a1c0e!important}
+#qv[data-qc="dark"]:not(.qold) .vn b{color:#fff!important}

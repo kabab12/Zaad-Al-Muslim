@@ -42,6 +42,34 @@ public class AdhanService extends Service {
 
     /** هل الأذان يُشغَّل الآن من هذه الخدمة */
     static volatile boolean sPlaying = false;
+    /** وقت آخر بدء فعلي لصوت الأذان (يُحفظ أيضًا في التفضيلات ليبقى بعد إعادة تشغيل العملية) */
+    static volatile long sLastStart = 0;
+
+    /** يلغي إشعارات قنوات الأذان القديمة (صوتها يُشغَّل من النظام ولا يوقفه إيقاف الخدمة) */
+    /** الأذان الأصلي هو المصدر الوحيد للصوت: نحذف قنوات إشعارات الأذان القديمة فتسقط أي إشعارات أذان متأخرة أو مجدولة قبل التحديث */
+    static void deleteAdhanChannels(Context c) {
+        try {
+            if (Build.VERSION.SDK_INT < 26) return;
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            for (NotificationChannel ch : nm.getNotificationChannels()) {
+                String id = ch.getId();
+                if (id != null && id.startsWith("zad_adhan_v") ) nm.deleteNotificationChannel(id);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void cancelChannelNotifs(Context c) {
+        try {
+            if (Build.VERSION.SDK_INT < 26) return;
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            for (android.service.notification.StatusBarNotification sbn : nm.getActiveNotifications()) {
+                String ch = sbn.getNotification() == null ? null : sbn.getNotification().getChannelId();
+                if (ch != null && ch.startsWith("zad_adhan_v3_")) nm.cancel(sbn.getTag(), sbn.getId());
+            }
+        } catch (Throwable ignored) {
+        }
+    }
 
     private MediaPlayer mp;
     private BroadcastReceiver volRx;
@@ -179,6 +207,13 @@ public class AdhanService extends Service {
             mp.prepare();
             mp.start();
             sPlaying = true;
+            cancelChannelNotifs(getApplicationContext());
+            deleteAdhanChannels(getApplicationContext());
+            sLastStart = System.currentTimeMillis();
+            try {
+                AdhanScreen.prefs(this).edit().putLong("lastStart", sLastStart).apply();
+            } catch (Throwable ignored) {
+            }
             h.removeCallbacks(failsafe);
             h.postDelayed(failsafe, 8 * 60 * 1000L);
             startVolumeSession();
@@ -191,6 +226,10 @@ public class AdhanService extends Service {
     private void startVolumeSession() {
         try {
             ms = new MediaSession(this, "zad_adhan");
+            try {
+                ms.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS | MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS);
+            } catch (Throwable ignored) {
+            }
             ms.setPlaybackState(new PlaybackState.Builder()
                     .setActions(PlaybackState.ACTION_STOP)
                     .setState(PlaybackState.STATE_PLAYING, 0L, 1f)
@@ -329,6 +368,7 @@ public class AdhanService extends Service {
         sPlaying = false;
         h.removeCallbacks(failsafe);
         releasePlayer();
+        cancelChannelNotifs(getApplicationContext());
         try {
             stopForeground(true);
         } catch (Throwable ignored) {

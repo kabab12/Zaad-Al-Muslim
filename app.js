@@ -136,6 +136,7 @@ function menu(){
   <div class="hm-prog"><i id="hmp2"></i></div></section><div id="adw"></div>
  <div class="hm-grid">${[["quran","القرآن الكريم"],["adhkar","حصن المسلم"],["tasbih","المسبحة"],["qibla","القبلة"],["home","المواقيت والأذان"],["set","الإعدادات"]].map(a=>`<button onclick="go('${a[0]}')"><span class="hm-ic"><svg viewBox="0 0 24 24">${NI[a[0]]}</svg></span><b>${a[1]}</b></button>`).join("")}</div>
  <div class="hm-ps">${chips}</div>
+  ${hmPlayer()}
  ${wdCard(1)}
  ${hmWird()}
  <div class="hm-az" onclick="${az.c==0?"go('adhkar')":"ntOpen('c:"+az.c+"')"}"><div class="hm-ai">${az.i}</div><div class="hm-at"><small>ذكر هذا الوقت</small><b>${az.t}</b><span>${az.d}</span></div><div class="hm-go">‹</div></div>
@@ -2518,7 +2519,7 @@ function adScrSync(){try{const B=window.AdhanScreen;if(!B||!B.set)return;const c
 setTimeout(adScrSync,2500);
 
 function adTick(){const c=adS();if(!c.on)return;const n=new Date(),t=times(n),dk=n.toDateString();S.adl=S.adl||{};let ch=0;
- ADN.forEach((p,i)=>{if(!c.pr[i])return;const tm=t[p[0]],d=n-tm,k=dk+"|"+p[0];if(d>=0&&d<9e4&&S.adl[k]!=1){S.adl[k]=1;ch=1;Object.keys(S.adl).forEach(x=>{if(x.split("|")[0]!=dk)delete S.adl[x]});ntFire("حان الآن وقت صلاة "+p[1],"حيّ على الصلاة",k,"nt",true);if(!adNat())adPlay(p[1]);}});
+ ADN.forEach((p,i)=>{if(!c.pr[i])return;const tm=t[p[0]],d=n-tm,k=dk+"|"+p[0];if(d>=0&&d<9e4&&S.adl[k]!=1){if(adNat()){let ls=0;try{ls=+(window.AdhanNative&&AdhanNative.lastStart&&AdhanNative.lastStart())||0}catch(e){}if(ls&&Math.abs(ls-(+tm))<12e4){S.adl[k]=1;ch=1;return}if(d<8000)return}S.adl[k]=1;ch=1;Object.keys(S.adl).forEach(x=>{if(x.split("|")[0]!=dk)delete S.adl[x]});ntFire("حان الآن وقت صلاة "+p[1],"حيّ على الصلاة",k,"nt",true);if(!adNat()||d>=8000)adPlay(p[1]);}});
  try{if(((window.__adc=(window.__adc||0)+1)%12)==1)adScrSync()}catch(e){}
  if(ch)save();try{adArm()}catch(e){}}
 let __adArmT=null;function adArm(){clearTimeout(__adArmT);try{const c=adS();if(!c.on)return;const n=Date.now();let best=0;for(let d=0;d<2;d++){const dt=new Date();dt.setDate(dt.getDate()+d);const t=times(dt);ADN.forEach((p,i)=>{if(!c.pr[i])return;const ms=+t[p[0]];if(ms>n+50&&(!best||ms<best))best=ms})}if(best&&best-n<864e5)__adArmT=setTimeout(adTick,Math.max(0,best-Date.now())+20)}catch(e){}}
@@ -2555,8 +2556,8 @@ async function adCheck(){
   try{chk(zp.exact(),"bad","المنبّهات الدقيقة مسموحة","المنبّهات الدقيقة غير مسموحة","من دونها قد يتأخر الأذان عن وقته أو لا يصل.","السماح","ZadPerm.askExact()")}catch(e){}
   if(st.p)add("info","إعدادات هاتف شاومي","فعّل «التشغيل التلقائي» و«النوافذ المنبثقة في الخلفية»، وثبّت التطبيق في قائمة التطبيقات الأخيرة. لا يستطيع التطبيق التحقق منها.","فتح","pmOne('a')");
   chk(emb,"warn","المؤذن المختار يعمل والتطبيق مغلق","المؤذن المختار يعمل والتطبيق مفتوح فقط","هذا المؤذن يُشغَّل من داخل التطبيق ولا يصل كصوت إشعار. اختر أحد المؤذنين المضمَّنين.","اختيار مؤذن مضمَّن","adSet('m','noreen');adchk()");
-  if(emb&&LN&&LN.listChannels&&LN.createChannel){try{const L0=((await LN.listChannels()).channels)||[];if(!L0.some(x=>x.id=="zad_adhan_v3_"+c.m)){const nm0=(typeof ADM!="undefined"&&ADM.find(x=>x[0]==c.m))||[];await LN.createChannel({id:"zad_adhan_v3_"+c.m,name:"الأذان — "+(nm0[1]||c.m),description:"صوت الأذان وقت الصلاة",importance:5,visibility:1,vibration:true,sound:"adhan_"+c.m+".ogg"})}window.__adNat=1}catch(e){}}
-  if(emb&&LN&&LN.listChannels){try{const ch=((await LN.listChannels()).channels||[]).find(x=>x.id=="zad_adhan_v3_"+c.m);
+  if(emb&&!adNativeOk()&&LN&&LN.listChannels&&LN.createChannel){try{const L0=((await LN.listChannels()).channels)||[];if(!L0.some(x=>x.id=="zad_adhan_v3_"+c.m)){const nm0=(typeof ADM!="undefined"&&ADM.find(x=>x[0]==c.m))||[];await LN.createChannel({id:"zad_adhan_v3_"+c.m,name:"الأذان — "+(nm0[1]||c.m),description:"صوت الأذان وقت الصلاة",importance:5,visibility:1,vibration:true,sound:"adhan_"+c.m+".ogg"})}window.__adNat=1}catch(e){}}
+  if(emb&&!adNativeOk()&&LN&&LN.listChannels){try{const ch=((await LN.listChannels()).channels||[]).find(x=>x.id=="zad_adhan_v3_"+c.m);
    if(!ch)add("warn","قناة الأذان لم تُنشأ بعد","افتح التطبيق مرة بعد منح الأذونات ثم أعد الفحص.","إعادة الفحص","adchk()");
    else if(!ch.sound)add("bad","قناة الأذان بلا صوت","النسخة المثبّتة قديمة أو بُنيت بلا ملفات الأذان: احذف التطبيق ثم ثبّت أحدث نسخة.");
    else if(ch.importance<4)add("bad","صوت قناة الأذان مخفوض","فعّل الصوت والأهمية العالية لقناة «الأذان» من إعدادات الإشعارات.","فتح الإعدادات","ZadPerm.openNotif()");
@@ -2589,6 +2590,45 @@ function adBody(){
  ${adNat()?`<div class="mu" style="margin:4px 2px 8px;line-height:1.8">يصلك الأذان كصوت إشعار بصوت المؤذن المختار، فيعمل والتطبيق مغلق. يتبع مستوى صوت التنبيهات في هاتفك، وتغيّره من إعدادات الإشعارات ← قناة «الأذان».</div>`:`<div class="mu" style="margin:4px 2px 8px;line-height:1.8">الأذان يُشغَّل والتطبيق مفتوح. الصوت أثناء إغلاق التطبيق يحتاج نسخة APK الأحدث وإذن الإشعارات.</div>`}
  <div class="set"><span>ملف من جهازك</span><input type="file" accept="audio/*" onchange="adFile(this)" style="max-width:55%"></div>
  <div style="display:flex;flex-wrap:wrap;gap:6px 16px">${ADN.map((p,i)=>`<label style="display:flex;gap:6px;align-items:center">${p[1]}<input type="checkbox" ${c.pr[i]?"checked":""} onchange="adS().pr[${i}]=this.checked?1:0;save()" style="width:22px;height:22px"></label>`).join("")}</div>`:""}<div class="set"><button class="gdl" onclick="go('adchk')">🩺 فحص مشاكل الأذان</button></div></div>`}
+
+/* ---- مشغل القرآن في الشاشة الرئيسية + شريط تشغيل القرآن/الأذكار ---- */
+let HPL={rec:null,sig:"",was:0};
+function hmNowHtml(){
+ let q=false,h=false;try{q=!!(AP&&AP.on);h=!q&&!!(HP&&HP.on)}catch(e){}
+ if(!q&&!h)return "";
+ const paused=q?AU.paused:HAU.paused;
+ const title=q?("سورة "+QD.names[AP.s-1]+(SUD[S.qrec||RLD[0]]?"":" · آية "+AD(AP.a))):"حصن المسلم";
+ const sub=q?recname():"أذكار مسموعة";
+ return `<div class="hmn"><div class="hmn-i"><b>${title}</b><small>${sub}</small></div><div class="hmn-b"><button onclick="hmTog()" aria-label="تشغيل أو إيقاف مؤقت">${paused?"▶":"⏸"}</button><button onclick="hmStop()" aria-label="إيقاف">⏹</button>${q?`<button onclick="hmOpenM(AP.s)" aria-label="فتح المصحف">📖</button>`:""}</div></div>`}
+function hmNowRefresh(){["hmpl-n","hpl-n"].forEach(id=>{const e=document.getElementById(id);if(!e)return;const h=hmNowHtml();if(e.dataset.k!==h){e.innerHTML=h;e.dataset.k=h}})}
+function hmTog(){try{if(AP.on){AU.paused?AU.play().catch(()=>{}):AU.pause()}else if(HP.on){HAU.paused?HAU.play().catch(()=>{}):HAU.pause()}}catch(e){}setTimeout(hmNowRefresh,60)}
+function hmStop(){try{if(AP.on)qstop();if(HP.on)hstop()}catch(e){}hmNowRefresh();hplRows()}
+function hmOpenM(s){s=+s||1;let a=1;if(AP.on&&AP.s==s)a=AP.a;go("quran");try{qopen(a>1?qPageOf(s,a):QSP[s-1])}catch(e){qopen(1)}}
+function hmPlayer(){return `<div class="hmp"><div id="hmpl-n" data-k="${esc(hmNowHtml())}">${hmNowHtml()}</div><div class="hm-wird" onclick="hpl()" style="margin-top:10px"><span class="hm-wi">🎧</span><div style="flex:1"><b>استماع القرآن الكريم</b><br><small class="mu">اختر الشيخ ثم السورة · من الإنترنت أو من الذاكرة</small></div></div></div>`}
+function hpl(){cur="set";SUBV="menu";nav();HPL.rec=null;HPL.sig="";hplDraw()}
+function hplRec(id){HPL.rec=id;HPL.sig="";hplDraw();try{window.scrollTo(0,0)}catch(e){}}
+async function hplDraw(){
+ const m=$("#m");if(!m)return;
+ if(!HPL.rec){
+  const c=await dlcGet();
+  m.innerHTML=`<div class="card"><h1>استماع القرآن الكريم</h1><div id="hpl-n"></div><div class="mu">اختر الشيخ لتظهر لك سوره كلها</div></div><div class="card" id="hpl-rows">${RC.map(r=>{const d=c[r[0]]||{};let n=0;if(!SUD[r[0]])for(let s=1;s<=114;s++)if((d[s]||0)>=QD.text[s-1].length)n++;return `<div class="row" style="cursor:pointer" onclick="hplRec('${r[0]}')"><span>${r[0]==(S.qrec||RLD[0])?"● ":""}${r[1]}</span><span class="mu">${n?AD(n)+" سورة محمّلة":""}</span></div>`}).join("")}</div>`;
+  hmNowRefresh();return}
+ const r=RC.find(x=>x[0]==HPL.rec);
+ m.innerHTML=`<div class="card"><div class="set" style="margin:0"><b>${r?r[1]:"القارئ"}</b><button onclick="hplRec(null)">→ الشيوخ</button></div><div id="hpl-n"></div></div><div class="card" id="hpl-rows"></div>`;
+ hmNowRefresh();await hplRows(true)}
+async function hplRows(force){
+ const e=document.getElementById("hpl-rows");if(!e||!HPL.rec)return;
+ const id=HPL.rec,c=(await dlcGet())[id]||{};
+ const sig=id+"|"+(AP.on?AP.s+":"+(AU.paused?1:0):0)+"|"+ADL+"|"+(DLP?Object.keys(DLP.c||{}).map(k=>k+"="+DLP.c[k]).join(","):"")+"|"+Object.keys(c).map(k=>k+"="+c[k]).join(",");
+ if(!force&&sig===HPL.sig)return;HPL.sig=sig;
+ const e2=document.getElementById("hpl-rows");if(!e2)return;
+ e2.innerHTML=QD.names.map((n,i)=>{
+  const s=i+1,t=SUD[id]?1:QD.text[i].length,d=c[s]||0,full=d>=t,run=ADL==1&&DLF==id&&DLP&&DLP.t[s],cur_=AP.on&&AP.s==s&&(S.qrec||RLD[0])==id;
+  const dl=full?`<span class="hpok" title="محمّلة">✓</span>`:run?`<span class="dpw" onclick="adlStop()" title="اضغط للإيقاف"><button class="dpr" style="--p:${Math.round(100*(DLP.c[s]||0)/DLP.t[s])}" aria-label="جارٍ التنزيل"></button><i></i></span>`:`<button class="hpd" onclick="hplDl(${s})" aria-label="تحميل">⬇ تحميل</button>`;
+  return `<div class="hpr${cur_?" on":""}"><span class="dln">${AD(s)}</span><span class="dli"><b>${n}</b><small>${full?"محمّلة · تعمل دون إنترنت":d?AD(d)+" من "+AD(t)+" آية":"عبر الإنترنت"}</small></span><span class="hpa">${cur_?`<button class="hpp" onclick="hmStop()">⏹ إيقاف</button>`:`<button class="hpp" onclick="hplPlay(${s})">▶ استماع</button>`}<button class="hpm" onclick="hmOpenM(${s})" aria-label="فتح المصحف">📖</button>${dl}</span></div>`}).join("")}
+function hplPlay(s){const id=HPL.rec;if(!id)return;try{if(AP.on)qstop();if(HP.on)hstop()}catch(e){}S.qrec=id;save();qplay(s,1);setTimeout(()=>{hmNowRefresh();hplRows(true)},300)}
+function hplDl(s){DLF=HPL.rec;if(ADL&&ADL!=1){qtoast("جارٍ الإيقاف…");return}qdlsur(s);setTimeout(()=>hplRows(true),400)}
+setInterval(()=>{try{hmNowRefresh();const n=ADL==1?1:0;if(HPL.was&&!n){try{dlcInval()}catch(e){}}HPL.was=n;hplRows()}catch(e){}},1000);
 
 function slCompat(){
  const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/i.test(ua),and=/Android/i.test(ua),b=slB();

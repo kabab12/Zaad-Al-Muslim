@@ -114,15 +114,16 @@
           var nm={};try{ADM.forEach(function(m){nm[m[0]]=m[1]})}catch(e){}
           return Promise.all(Object.keys(ADEMB).map(function(id){
             try{if(LN.deleteChannel){LN.deleteChannel({id:"zad_adhan_"+id}).catch(function(){});LN.deleteChannel({id:"zad_adhan_v2_"+id}).catch(function(){})}}catch(e){}
-            return LN.createChannel({id:"zad_adhan_v3_"+id,name:"الأذان — "+(nm[id]||id),description:"صوت الأذان وقت الصلاة",importance:5,visibility:1,vibration:true,sound:"adhan_"+id+".ogg"}).catch(function(){})
+            if(typeof adSvc==="function"&&adSvc())return (LN.deleteChannel?LN.deleteChannel({id:"zad_adhan_v3_"+id}).catch(function(){}):Promise.resolve());return LN.createChannel({id:"zad_adhan_v3_"+id,name:"الأذان — "+(nm[id]||id),description:"صوت الأذان وقت الصلاة",importance:5,visibility:1,vibration:true,sound:"adhan_"+id+".ogg"}).catch(function(){})
           })).then(function(){
             if(!LN.listChannels)return;
             return LN.listChannels().then(function(r){window.__adNat=((r&&r.channels)||[]).some(function(c){return /^zad_adhan_/.test(c.id)})}).catch(function(){})
           })
         }catch(e){return Promise.resolve()}};
+      var adSvc=function(){try{var c=S.ad,B=window.AdhanScreen;return !!(c&&B&&B.hasRaw&&typeof ADEMB!=="undefined"&&ADEMB[c.m]&&B.hasRaw(c.m))}catch(e){return false}};
       var adCh=function(tag){
         try{
-          if(!window.__adNat||!/\|/.test(String(tag||"")))return null;
+          if(/\|/.test(String(tag||""))&&adSvc()&&S.ad&&S.ad.on)return "zad_silent";if(!window.__adNat||!/\|/.test(String(tag||"")))return null;
           var c=S.ad;if(!c||!c.on||S.ntSnd===false)return null;
           return (typeof ADEMB!=="undefined"&&ADEMB[c.m])?"zad_adhan_v3_"+c.m:null
         }catch(e){return null}};
@@ -199,7 +200,7 @@
 
       /* توقيع إعدادات التنبيهات: لا نعيد الجدولة إلا إذا تغيّر شيء مؤثّر (نتجاهل ما يتغير باستمرار كموضع التلاوة) */
       var VOL={wd:1,wdH:1,qres:1,ql:1,qp:1,qn:1,ntl:1,adl:1,nlog:1,ntI:1,silOn:1,silWarn:1,lastOpen:1};
-      var sigNow=function(){try{return "nx5|"+JSON.stringify(S,function(k,v){return VOL[k]?undefined:v})}catch(e){return String(Date.now())}};
+      var sigNow=function(){try{return "nx6|"+JSON.stringify(S,function(k,v){return VOL[k]?undefined:v})}catch(e){return String(Date.now())}};
       var lastSig=(function(){try{return localStorage.getItem("zadSchedSig")||""}catch(e){return""}})(),lastAt=0;
       var schedule=function(force){
         if(busy){again=true;return}
@@ -349,7 +350,7 @@
 (function(){
   "use strict";
   if(location.hostname!=="localhost")return;
-  var shown=false,lastT="";
+  var shown=false,lastT="",ens=0;
   var ref=function(f){try{return f()}catch(e){return null}};
   /* يوقف كل صوت ويزيل إشعارَي الوسائط والإيقاف. يستدعيه زر «إيقاف» (أصليًا) ومعالج stop */
   window.__zadStopAll=function(){
@@ -381,6 +382,7 @@
     if(active()){
       var t=title();
       if(!shown||t!==lastT){shown=true;lastT=t;ref(function(){ZadShade.show(t||"زاد المسلم")})}
+      else if(ZadShade.ensure&&(++ens%4===0))ref(function(){ZadShade.ensure(t||"زاد المسلم")})
     }else if(shown){shown=false;lastT="";ref(function(){ZadShade.hide()})}};
   setInterval(sync,1500);
   document.addEventListener("visibilitychange",sync);

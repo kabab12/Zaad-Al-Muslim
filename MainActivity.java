@@ -29,6 +29,23 @@ public class MainActivity extends BridgeActivity {
     private boolean swallowVolume = false;
     private boolean statusBarVisible = false;
     private static MainActivity sInst;
+    /** أمر من الستارة وصل والصفحة غير حيّة (play/prev/next): تأخذه الصفحة فور تحميلها */
+    static volatile String sPendingCmd = "";
+
+    static boolean isAlive() {
+        return sInst != null;
+    }
+
+    private static void readCmd(android.content.Intent in) {
+        try {
+            String c = in == null ? null : in.getStringExtra("zadcmd");
+            if (c != null && c.length() > 0) {
+                sPendingCmd = c;
+                in.removeExtra("zadcmd");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
     /** هل شاشة التطبيق ظاهرة الآن */
     static volatile boolean sVisible = false;
     /** وقت آخر إسكات للأذان بزر الصوت (يُضبط من AdhanService) */
@@ -72,6 +89,17 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public boolean nativePlaying() {
             return AdhanService.sPlaying;
+        }
+
+        /** وقت آخر بدء فعلي لأذان الخدمة الأصلية (مللي)، ليعرف الجافاسكربت أن الأذان رُفع فلا يكرره */
+        @JavascriptInterface
+        public double lastStart() {
+            long a = AdhanService.sLastStart, b = 0L;
+            try {
+                b = AdhanScreen.prefs(getApplicationContext()).getLong("lastStart", 0L);
+            } catch (Throwable ignored) {
+            }
+            return (double) Math.max(a, b);
         }
 
         /** إيقاف أذان الخدمة الأصلية من زر الصفحة */
@@ -345,6 +373,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         sInst = this;
+        readCmd(getIntent());
+        try { AudioShade.refresh(getApplicationContext()); } catch (Throwable ignored) { }
         try {
             try { getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false); } catch (Throwable ignored) { }
             getBridge().getWebView().addJavascriptInterface(new AdhanBridge(), "AdhanNative");
@@ -394,6 +424,7 @@ public class MainActivity extends BridgeActivity {
     protected void onNewIntent(android.content.Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        readCmd(intent);
     }
 
     @Override
@@ -422,6 +453,8 @@ public class MainActivity extends BridgeActivity {
         if (sInst == this) sInst = null;
         try { if (screenRx != null) unregisterReceiver(screenRx); } catch (Throwable ignored) { }
         try { if (isFinishing()) AudioShade.cancel(getApplicationContext()); } catch (Throwable ignored) { }
+        // الصفحة ماتت: أزرار «تشغيل/السابق/التالي» في الستارة تصير تفتح التطبيق وتنفّذ الأمر
+        try { AudioShade.refresh(getApplicationContext()); } catch (Throwable ignored) { }
         super.onDestroy();
     }
 
@@ -433,6 +466,7 @@ public class MainActivity extends BridgeActivity {
         if (force) {
             // الأذان الأصلي (الخدمة) يُوقف أيضًا، لا صوت الصفحة وحده
             try { sSilencedAt = System.currentTimeMillis(); AdhanService.stop(getApplicationContext()); } catch (Throwable ignored) { }
+            try { AdhanService.cancelChannelNotifs(getApplicationContext()); } catch (Throwable ignored) { }
         }
         if (!adhanPlaying) return;
         if (!force) {

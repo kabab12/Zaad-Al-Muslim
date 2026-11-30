@@ -7,6 +7,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioManager;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.Settings;
@@ -32,6 +33,8 @@ import org.json.JSONArray;
  */
 public class AndroidSilent {
     static final String PREFS = "zad_silent";
+    static final String K_RINGER = "ringer";    // وضع الرنين (صامت/اهتزاز/عادي) قبل بدء الصمت
+    static final String K_LASTEND = "lastend";  // وقت آخر فكٍّ ناجح (للتحقق بعده أن الهاتف لم يبقَ صامتًا)
     static final String K_PREV = "prev";        // وضع الهاتف قبل أن نغيّره، -1 = لا شيء محفوظ
     static final String K_OURS = "ours";        // الوضع الذي ضبطناه نحن
     static final String K_FOREIGN = "foreign";  // كان المستخدم نفسه في وضع مساوٍ أو أشد: لا نلمسه
@@ -307,6 +310,24 @@ public class AndroidSilent {
         return cur;
     }
 
+    /**
+     * بعد فك عدم الإزعاج: بعض الهواتف (شاومي/سامسونج/أوبو) تُبقي «وضع الرنين» صامتًا حتى بعد عودة الفلتر،
+     * فيبدو أن الصمت لم يُفكّ. إن كان الرنين «عاديًا» قبل الصمت وصار الآن «صامتًا» نعيده «عاديًا».
+     */
+    private static void restoreRinger(Context c, SharedPreferences s) {
+        try {
+            int was = s.getInt(K_RINGER, -1);
+            if (was != AudioManager.RINGER_MODE_NORMAL) return;
+            AudioManager am = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            if (am == null) return;
+            if (am.getRingerMode() == AudioManager.RINGER_MODE_SILENT) {
+                am.setRingerMode(AudioManager.RINGER_MODE_NORMAL);
+                log(c, "أُعيد وضع الرنين إلى «عادي» بعد الصمت");
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     static boolean startNow(Context c) {
         try {
             if (!hasAccess(c)) return false;
@@ -325,6 +346,11 @@ public class AndroidSilent {
                 int keep = (cur == NotificationManager.INTERRUPTION_FILTER_UNKNOWN || stuck)
                         ? NotificationManager.INTERRUPTION_FILTER_ALL : cur;
                 s.edit().putInt(K_PREV, keep).putBoolean(K_FOREIGN, foreign).remove(K_SUSPECT).commit();
+                try {
+                    AudioManager am0 = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+                    if (am0 != null) s.edit().putInt(K_RINGER, am0.getRingerMode()).commit();
+                } catch (Throwable ignored) {
+                }
                 if (stuck) log(c, "كان الهاتف عالقًا في الصمت من قبل؛ سيُفكّ في نهاية هذه النافذة");
             }
             s.edit().putInt(K_OURS, ours).commit();
@@ -376,8 +402,9 @@ public class AndroidSilent {
             }
             boolean stuck = (cur == ours);
             if (!stuck) {
+                restoreRinger(c, s);
                 clearState(s);
-                s.edit().remove(K_SUSPECT).commit();
+                s.edit().remove(K_SUSPECT).putLong(K_LASTEND, System.currentTimeMillis()).commit();
                 return true;
             }
             if (tries >= 5) {
@@ -461,6 +488,18 @@ public class AndroidSilent {
         } else {
             // لا نافذة ولا حالة محفوظة: نتحقق من «عالق» سابق (فكٌّ فشل قبل قليل) ونحاول مجددًا
             long sus = sp.getLong(K_SUSPECT, 0L);
+            long lend = sp.getLong(K_LASTEND, 0L);
+            if (lend > 0L && acc && now - lend < 15L * 60000L) {
+                // تحقق بعد الفك: إن عاد النظام إلى «المنبّهات فقط» خلال 15 دقيقة من فكّنا فهو عالق، نفكّه مرة أخرى
+                NotificationManager m2 = nm(c);
+                if (m2.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_ALARMS) {
+                    m2.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL);
+                    waitFilter(m2, NotificationManager.INTERRUPTION_FILTER_ALL);
+                    restoreRinger(c, sp);
+                    log(c, "تحقق بعد الفك: كان الهاتف عاد صامتًا فأُعيد فكّه [" + why + "]");
+                    retry = true;
+                }
+            }
             if (sus > 0L && acc) {
                 NotificationManager m = nm(c);
                 if (m.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_ALARMS) {
@@ -598,6 +637,8 @@ public class AndroidSilent {
             setExactSafe(am, now + 30000L, pg);
         } else if (busy) {
             setIdleSafe(am, now + 120000L, pg);
+        } else if (now - sp.getLong(K_LASTEND, 0L) < 15L * 60000L) {
+            setExactSafe(am, now + 60000L, pg);
         } else if (next > 0L && next - now <= 20L * 60000L) {
             setIdleSafe(am, now + 300000L, pg);
         }

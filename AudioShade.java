@@ -40,6 +40,32 @@ public class AudioShade {
         post(ctx, title);
     }
 
+    /** تتأكد الصفحة دوريًا: إن اختفى الإشعار (قتلته الخدمة/النظام) أُعيد إظهاره فورًا. */
+    @JavascriptInterface
+    public void ensure(String title) {
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            boolean there = false;
+            if (nm != null && Build.VERSION.SDK_INT >= 23) {
+                for (android.service.notification.StatusBarNotification s : nm.getActiveNotifications()) {
+                    if (s.getId() == NID) { there = true; break; }
+                }
+            } else {
+                there = true;
+            }
+            if (!there) post(ctx, title);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** تأخذ الصفحة الأمر المعلّق (play/prev/next) الذي وصل والتطبيق مغلق */
+    @JavascriptInterface
+    public String takeCmd() {
+        String c = MainActivity.sPendingCmd;
+        MainActivity.sPendingCmd = "";
+        return c == null ? "" : c;
+    }
+
     @JavascriptInterface
     public void hide() {
         cancel(ctx);
@@ -111,6 +137,14 @@ public class AudioShade {
         }
     }
 
+    /** زر يفتح التطبيق وينفّذ الأمر (يُستعمل حين تكون الصفحة غير حيّة فلا يعمل البث) */
+    private static PendingIntent cmdAct(Context c, String cmd, int req, int fl) {
+        Intent i = new Intent(c, MainActivity.class).setAction("com.zadalmuslim.app.CMD_" + cmd)
+                .putExtra("zadcmd", cmd)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return PendingIntent.getActivity(c, req, i, fl);
+    }
+
     private static PendingIntent act(Context c, String action, int req, int fl) {
         Intent i = new Intent(c, AudioStopReceiver.class).setAction(action);
         return PendingIntent.getBroadcast(c, req, i, fl);
@@ -135,25 +169,33 @@ public class AudioShade {
             if (Build.VERSION.SDK_INT >= 23) fl |= PendingIntent.FLAG_IMMUTABLE;
 
             PendingIntent stopPi = act(c, ACTION_STOP, 7204, fl);
-            PendingIntent prevPi = act(c, ACTION_PREV, 7206, fl);
-            PendingIntent nextPi = act(c, ACTION_NEXT, 7207, fl);
-            PendingIntent ppPi = act(c, sPaused ? ACTION_PLAY : ACTION_PAUSE, 7208, fl);
+            boolean alive = MainActivity.isAlive();
+            PendingIntent prevPi = alive ? act(c, ACTION_PREV, 7206, fl) : cmdAct(c, "prev", 7216, fl);
+            PendingIntent nextPi = alive ? act(c, ACTION_NEXT, 7207, fl) : cmdAct(c, "next", 7217, fl);
+            PendingIntent ppPi = alive ? act(c, sPaused ? ACTION_PLAY : ACTION_PAUSE, 7208, fl)
+                    : cmdAct(c, "play", 7218, fl);
 
             String t = (title == null || title.length() == 0) ? "زاد المسلم" : title;
-            NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH)
-                    .setSmallIcon(icon)
+            // إشعار مثبّت (لا يُسحب) بنمط الوسائط: أزرار «تشغيل/إيقاف مؤقت» و«التالي» و«إيقاف» تظهر حتى والإشعار مطوي
+            android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26
+                    ? new android.app.Notification.Builder(c, CH)
+                    : new android.app.Notification.Builder(c);
+            b.setSmallIcon(icon)
                     .setContentTitle(t)
                     .setContentText(sPaused ? "متوقف مؤقتًا" : "جارٍ التشغيل")
-                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setShowWhen(false)
-                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    .setCategory(android.app.Notification.CATEGORY_TRANSPORT)
+                    .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
                     .setDeleteIntent(stopPi)
                     .addAction(android.R.drawable.ic_media_previous, "السابق", prevPi)
                     .addAction(sPaused ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause,
                             sPaused ? "تشغيل" : "إيقاف مؤقت", ppPi)
                     .addAction(android.R.drawable.ic_media_next, "التالي", nextPi)
                     .addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف", stopPi);
+            if (Build.VERSION.SDK_INT < 26) b.setPriority(android.app.Notification.PRIORITY_LOW);
+            b.setStyle(new android.app.Notification.MediaStyle().setShowActionsInCompactView(1, 2, 3));
 
             Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             if (open != null) {

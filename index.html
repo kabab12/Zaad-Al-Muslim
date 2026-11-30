@@ -3574,7 +3574,7 @@ async function adCheck(){
    else if(ch.importance<4)add("bad","صوت قناة الأذان مخفوض","فعّل الصوت والأهمية العالية لقناة «الأذان» من إعدادات الإشعارات.","فتح الإعدادات","ZadPerm.openNotif()");
    else add("ok","قناة الأذان سليمة وبها صوت");
   }catch(e){}}
-  if(emb&&!window.__adNat)add("warn","جدولة الأذان الأصلية لم تبدأ","افتح التطبيق مرة بعد منح الأذونات، ثم أعد الفحص.","إعادة الفحص","adchk()");
+  if(emb&&adNativeOk())add("ok","جدولة الأذان الأصلية تعمل (خدمة الأذان الأصلية)");else if(emb&&!window.__adNat)add("warn","جدولة الأذان الأصلية لم تبدأ","افتح التطبيق مرة بعد منح الأذونات، ثم أعد الفحص.","إعادة الفحص","adchk()");
  }
  let pf=0;try{pf=await adProof()}catch(e){}const uo=adUserOk();
  if(pf||uo){let dn=0;r.forEach(x=>{if((x.lv=="bad"||x.lv=="warn")&&ADUNV.test(x.t)){x.lv="info";x.t+=" — لكن الأذان يصلك فعليًا";x.fl="";x.fn="";dn++}});

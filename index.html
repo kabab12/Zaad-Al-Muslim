@@ -1174,7 +1174,7 @@ async function qlPlay(id){
  let full=false;try{full=qlFull(await dlcGet(),id,s)}catch(e){}
  S.qrec=id;qrOpen=0;save();
  qplay(s,a);qpop();qplui()}
-setInterval(()=>{try{hmNowRefresh();const n=ADL==1?1:0;if(HPL.was&&!n){try{dlcInval()}catch(e){}}HPL.was=n;Promise.resolve(hplRows()).catch(()=>{})}catch(e){}},1000);
+setInterval(()=>{try{if(document.getElementById("qv"))return;hmNowRefresh();const n=ADL==1?1:0;if(HPL.was&&!n){try{dlcInval()}catch(e){}}HPL.was=n;Promise.resolve(hplRows()).catch(()=>{})}catch(e){}},1000);
 function menu(){
  const P=hmPrayers(),az=hmAdhkar(),city=S.city||"";
  const chips=[0,1,2,3,4,5].map(k=>{const ps=P.t[k]<new Date()?"ps":"",st=k===1?("sr "+ps):(k===P.ni?"nx":ps);return `<div class="hm-pc ${st}"><span>${NAMES[k]}</span><b>${fmt(P.t[k])}</b></div>`}).join("");
@@ -1879,13 +1879,16 @@ function qzf(dx){return true}
 function qzui(){const a=$("#qzm"),b=$("#qzp"),z=QZ(),r=QST()=="read";if(a)a.disabled=!r&&z<=0;if(b)b.disabled=!r&&z>=2}
 function qzoom(d){if(QST()=="read"){qrk(Math.max(.7,Math.min(1.6,(+S.qrk||1)+d*.2)));return}
  const z=Math.max(0,Math.min(2,QZ()+d));if(z==QZ()){qtoast(d>0?"هذا أكبر تكبير":"هذا حجم المصحف الأصلي");return}
- S.qz=z;save();QL.sn=0;qlay();qzui();qtoast(["حجم المصحف الأصلي (١٥ سطرًا)","تكبير متوسط","تكبير كبير"][z])}
-function qrk(v){S.qrk=+v;save();try{QL.sn=0;qlay()}catch(e){}}
+ S.qz=z;save();qzui();qtoast(["حجم المصحف الأصلي (١٥ سطرًا)","تكبير متوسط","تكبير كبير"][z]);clearTimeout(qzoom._t);qzoom._t=setTimeout(()=>{QL.sn=0;qlay()},40)}
+let _qrkR=0;function qrk(v){S.qrk=+v;save();if(_qrkR)return;_qrkR=requestAnimationFrame(()=>{_qrkR=0;try{QL.sn=0;qlay()}catch(e){}})}
 const LC={},LCO=[];
 function qlSig(pg,W,H){let fl=1;try{if(document.fonts&&document.fonts.check)fl=document.fonts.check("24px UthmanHafs")?1:0}catch(e){}
  return [QL.n,W,H,pg.clientWidth,QST(),QZ(),+S.qrk||1,qls()?1:0,QLN[QL.n]?1:0,fl,innerWidth].join("|")}
+const LCV="lcv1",LCMAX=150;
+function lcSave(){clearTimeout(lcSave._t);lcSave._t=setTimeout(()=>{try{const c={};LCO.forEach(k=>{if(LC[k])c[k]=LC[k]});idbSet(LCV,{o:LCO.slice(),c}).catch(()=>{})}catch(e){}},3000)}
+try{idbGet(LCV).then(v=>{if(!v||!v.o||!v.c)return;v.o.forEach(k=>{if(!LC[k]&&v.c[k]){LC[k]=v.c[k];LCO.push(k)}});while(LCO.length>LCMAX){delete LC[LCO.shift()]}if(document.getElementById("qtx")&&!pgf.on)try{qlay()}catch(e){}}).catch(()=>{})}catch(e){}
 function qlPut(sg,tx){if(!LC[sg])LCO.push(sg);LC[sg]={css:tx.style.cssText,cls:tx.className,html:tx.innerHTML,k:QL.k};
- while(LCO.length>10){delete LC[LCO.shift()]}}
+ while(LCO.length>LCMAX){delete LC[LCO.shift()]}lcSave()}
 function qlay(){
  try{if(!ASC.keep)document.querySelectorAll("#qpg .asn").forEach(x=>x.remove())}catch(e){}
  const pg=$("#qpg"),tx=$("#qtx");if(!pg||!tx||!QL.b)return;
@@ -1969,18 +1972,18 @@ function pgSig(t){return innerWidth+"x"+innerHeight+"|"+Object.keys(S.qmk||{}).l
 function pgGet(t){const c=PGC[t],g=pgSig(t);if(c&&c.g==g)return c.n.cloneNode(true);return pgSnap(t)}
 function pgWarm(){Object.keys(PGC).forEach(k=>{if(Math.abs(k-qn)>2)delete PGC[k]});if(!$("#qv")||pgf.on||pgf.busy||QS||ASC.on||document.hidden)return;
  const d=window.__pgd||1,L=[qn+d,qn-d].filter(t=>t>=1&&t<=604),idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,80);
- L.forEach((t,i)=>setTimeout(()=>idle(()=>{if(!$("#qv")||pgf.on||pgf.busy||ASC.on||t!=qn+1&&t!=qn-1)return;const g=pgSig(t);if(PGC[t]&&PGC[t].g==g)return;try{PGC[t]={g,n:pgSnap(t)}}catch(e){}}),i*350))}
+ L.forEach((t,i)=>setTimeout(()=>idle(()=>{if(!$("#qv")||pgf.on||pgf.busy||ASC.on||t!=qn+1&&t!=qn-1)return;if(Date.now()-WF.u<900){clearTimeout(pgWarm._t);pgWarm._t=setTimeout(pgWarm,700);return}const g=pgSig(t);if(PGC[t]&&PGC[t].g==g)return;try{PGC[t]={g,n:pgSnap(t)}}catch(e){}}),i*800))}
 function pgStart(dir){
  if(pgf.on||pgf.busy||!$("#qv")||!$("#qtx"))return false;
  const t=qn+dir;if(t<1||t>604)return false;window.__pgd=dir;
  if(qm)qmenu(0);
- const cur=pgcl(),keep=cur.cloneNode(true),oth=pgGet(t),box=document.createElement("div");box.id="pgf";box.style.background="var(--qbg)";
+ const cur=pgcl(),oth=pgGet(t),box=document.createElement("div");box.id="pgf";box.style.background="var(--qbg)";
  const top=dir>0?cur:oth,und=dir>0?oth:cur;
  top.classList.add("qtp");und.classList.add("qun");top.style.boxShadow="none";
  
  const sd2=document.createElement("i");sd2.className="qsd2";sd2.style.display="none";und.appendChild(sd2);
  box.appendChild(und);box.appendChild(top);$("#qv").appendChild(box);
- pgf={on:1,busy:0,dir,t,top,und,box,sd2,p:0,tm:Date.now(),from:qn,keep};pgSet(0);return true}
+ pgf={on:1,busy:0,dir,t,top,und,box,sd2,p:0,tm:Date.now(),from:qn};pgSet(0);return true}
 function pgSet(p){const W=pgf.box.clientWidth||innerWidth,G=10,d=pgf.dir,s=(W+G)*p,c=d>0?s:-s,o=d>0?c-(W+G):c+(W+G),cu=d>0?pgf.top:pgf.und,ot=d>0?pgf.und:pgf.top;
  cu.style.transform="translate3d("+c.toFixed(1)+"px,0,0)";ot.style.transform="translate3d("+o.toFixed(1)+"px,0,0)"}
 function pgMove(dx){if(!pgf.on||pgf.busy)return;const W=pgf.box.clientWidth||innerWidth,p=Math.max(0,Math.min(1,(pgf.dir>0?dx:-dx)/(W+10))),n=Date.now();
@@ -1996,8 +1999,8 @@ function pgFin(commit){
  const tr="transform .27s cubic-bezier(.22,.75,.25,1)";cu.style.transition=tr;ot.style.transition=tr;
  cu.style.transform="translate3d("+cT+"px,0,0)";ot.style.transform="translate3d("+oT+"px,0,0)";
  f.tmr=setTimeout(()=>pgDone(f),300)}
-function pgApply(f){if(f.did||!f.commit)return;f.did=1;if($("#qv")){PGC[f.from]={g:pgSig(f.from),n:f.keep};try{qp(f.t)}catch(e){}}}
-function pgDone(f){if(pgf!==f||!f.on)return;clearTimeout(f.tmr);pgApply(f);f.box.remove();pgf={on:0,busy:0};setTimeout(pgWarm,30)}
+function pgApply(f){if(f.did||!f.commit)return;f.did=1;if($("#qv")){try{qp(f.t)}catch(e){}}}
+function pgDone(f){if(pgf!==f||!f.on)return;clearTimeout(f.tmr);pgApply(f);f.box.remove();pgf={on:0,busy:0};clearTimeout(pgWarm._t);pgWarm._t=setTimeout(pgWarm,600)}
 function qfit(){qlay()}
 function qclick(e){
  if(qmv){qmv=0;return}

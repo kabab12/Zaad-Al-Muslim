@@ -240,7 +240,7 @@
         return out};
 
       /* توقيع إعدادات التنبيهات: لا نعيد الجدولة إلا إذا تغيّر شيء مؤثّر (نتجاهل ما يتغير باستمرار كموضع التلاوة) */
-      var VOL={wd:1,wdH:1,qres:1,ql:1,qp:1,qn:1,ntl:1,adl:1,nlog:1,ntI:1,silOn:1,silWarn:1,lastOpen:1};
+      var VOL={wd:1,wdH:1,qres:1,ql:1,qp:1,qn:1,ntl:1,adl:1,nlog:1,ntI:1,silOn:1,silWarn:1,lastOpen:1,tas:1,hts:1,adc:1,pbDay:1,adev:1,adwH:1,rf:1,fs:1,theme:1,vib:1,vibV2:1,cmpAdj:1,cmpDc:1,tgt:1,qz:1,qfs:1,qfsv:1,qcol:1,qb:1,qrk:1,ascl:1,qfollow:1,qwf:1,qfa:1,mzv:1,qrl:1,qts:1,qst:1,qrep:1,qtf:1,pmm:1,pma:1,pmp:1,tfdn:1,tfd:1,tfno:1,tfh:1,qrec:1,lite:1};
       var sigNow=function(){try{return "nx4|"+JSON.stringify(S,function(k,v){return VOL[k]?undefined:v})}catch(e){return String(Date.now())}};
       var lastSig=(function(){try{return localStorage.getItem("zadSchedSig")||""}catch(e){return""}})(),lastAt=0;
       var schedule=function(force){
@@ -251,7 +251,7 @@
         else if(!full&&t0-lastAt<3*36e5)return;
         if(!adTried){adTried=true;ensureChannel().then(function(){schedule(force)});return}
         busy=true;
-        var plan=[];try{plan=simulate(3,15)}catch(e){plan=[]}
+        var plan=[];try{plan=simulate(3,30)}catch(e){plan=[]}
         var now=Date.now(),seen={},items=[];
         plan.filter(function(x){return x.at>now+4000}).sort(function(a,b){return a.at-b.at}).forEach(function(x){
           var m=Math.floor(x.at/6e4),id=zid(x.tag,m);
@@ -990,7 +990,7 @@ try{Object.assign(S,JSON.parse(localStorage.getItem("zad")||"{}"))}catch(e){}
 function zvib(p){try{if(window.ZadVib&&window.ZadVib.vibrate){var r=window.ZadVib.vibrate(Array.isArray(p)?JSON.stringify(p):String(p));if(r=="noperm"&&!window.__vn){window.__vn=1;try{qtoast("الاهتزاز يحتاج إذن VIBRATE في AndroidManifest.xml")}catch(e){}}return true}else if(!window.__vn2&&window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()){window.__vn2=1;try{qtoast("أعد بناء التطبيق بملف MainActivity.java الجديد ليعمل الاهتزاز")}catch(e){}}}catch(e){}try{var H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(H&&H.vibrate){H.vibrate({duration:Array.isArray(p)?p[0]:p});return true}}catch(e){}try{if(navigator.vibrate)return navigator.vibrate(p)}catch(e){}return false}
 if(!S.vibV2){S.vibV2=1;S.vib=true}
 if(!S.adDef){S.adDef=1;S.ad=Object.assign({m:"noreen",pr:[1,1,1,1,1],vol:1,fn:""},S.ad||{},{on:1});try{localStorage.setItem("zad",JSON.stringify(S))}catch(e){}}
-let _svT=0;const _svNow=()=>{_svT=0;try{localStorage.setItem("zad",JSON.stringify(S))}catch(e){}};const save=()=>{if(!_svT)_svT=setTimeout(_svNow,350)};const _svFlush=()=>{if(_svT){clearTimeout(_svT);_svNow()}};addEventListener("pagehide",_svFlush);addEventListener("beforeunload",_svFlush);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")_svFlush()});
+let _svT=0;const _svNow=()=>{_svT=0;try{localStorage.setItem("zad",JSON.stringify(S))}catch(e){}};const save=()=>{if(!_svT)_svT=setTimeout(_svNow,350)};const _svFlush=()=>{if(_svT){clearTimeout(_svT);_svNow()}};const zLoW=(()=>{try{return(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||4)<=3}catch(e){return false}})();const zLite=()=>zLoW;const zLiteApply=()=>{try{document.documentElement.classList.toggle("lite",zLite())}catch(e){}};try{const st=document.createElement("style");st.textContent="html.lite *,html.lite *:before,html.lite *:after{animation-iteration-count:1!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite .rmst{display:none!important}";document.head.appendChild(st)}catch(e){}setTimeout(zLiteApply,0);addEventListener("pagehide",_svFlush);addEventListener("beforeunload",_svFlush);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")_svFlush()});
 const CITIES=[["مكة المكرمة",21.4225,39.8262,"Asia/Riyadh"],["المدينة المنورة",24.4672,39.6111,"Asia/Riyadh"],["الرياض",24.7136,46.6753,"Asia/Riyadh"],["جدة",21.5433,39.1728,"Asia/Riyadh"],["القاهرة",30.0444,31.2357,"Africa/Cairo"],["الخرطوم",15.5007,32.5599,"Africa/Khartoum"],["عمّان",31.9454,35.9284,"Asia/Amman"],["دبي",25.2048,55.2708,"Asia/Dubai"],["بغداد",33.3152,44.3661,"Asia/Baghdad"],["الدار البيضاء",33.5731,-7.5898,"Africa/Casablanca"],["إسطنبول",41.0082,28.9784,"Europe/Istanbul"],["الكويت",29.3759,47.9774,"Asia/Kuwait"],["الدوحة",25.2854,51.531,"Asia/Qatar"],["تونس",36.8065,10.1815,"Africa/Tunis"],["الجزائر",36.7538,3.0588,"Africa/Algiers"],["أم درمان",15.6445,32.4777,"Africa/Khartoum"],["بورتسودان",19.6158,37.2164,"Africa/Khartoum"],["الإسكندرية",31.2001,29.9187,"Africa/Cairo"],["بنغازي",32.1167,20.0667,"Africa/Tripoli"],["طرابلس (ليبيا)",32.8872,13.1913,"Africa/Tripoli"],["صنعاء",15.3694,44.191,"Asia/Aden"],["عدن",12.7855,45.0187,"Asia/Aden"],["مسقط",23.588,58.3829,"Asia/Muscat"],["المنامة",26.2285,50.586,"Asia/Bahrain"],["بيروت",33.8938,35.5018,"Asia/Beirut"],["دمشق",33.5138,36.2765,"Asia/Damascus"],["القدس",31.7683,35.2137,"Asia/Jerusalem"],["نواكشوط",18.0735,-15.9582,"Africa/Nouakchott"],["مقديشو",2.0469,45.3182,"Africa/Mogadishu"],["جيبوتي",11.5721,43.1456,"Africa/Djibouti"],["جاكرتا",-6.2088,106.8456,"Asia/Jakarta"],["إسلام آباد",33.6844,73.0479,"Asia/Karachi"],["كوالالمبور",3.139,101.6869,"Asia/Kuala_Lumpur"],["لندن",51.5074,-0.1278,"Europe/London"]];
 const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),tan=x=>Math.tan(x*R);
 const CMS=[["mwl","رابطة العالم الإسلامي",18,17,0],["uq","أم القرى (مكة المكرمة)",18.5,0,90],["egy","الهيئة المصرية العامة للمساحة",19.5,17.5,0],["kar","جامعة العلوم الإسلامية، كراتشي",18,18,0],["isna","أمريكا الشمالية (ISNA)",15,15,0],["kw","الكويت",18,17.5,0],["qa","قطر",18,0,90],["dub","الإمارات (دبي)",18.2,18.2,0],["sg","سنغافورة",20,18,0],["fr","اتحاد المنظمات الإسلامية بفرنسا",12,12,0],["tr","رئاسة الشؤون الدينية التركية",18,17,0],["custom","مخصص (أحدد الزوايا بنفسي)",18,17,0]];
@@ -1174,7 +1174,7 @@ async function qlPlay(id){
  let full=false;try{full=qlFull(await dlcGet(),id,s)}catch(e){}
  S.qrec=id;qrOpen=0;save();
  qplay(s,a);qpop();qplui()}
-setInterval(()=>{try{if(document.getElementById("qv"))return;hmNowRefresh();const n=ADL==1?1:0;if(HPL.was&&!n){try{dlcInval()}catch(e){}}HPL.was=n;Promise.resolve(hplRows()).catch(()=>{})}catch(e){}},1000);
+setInterval(()=>{try{if(document.visibilityState!=="visible"||document.getElementById("qv"))return;hmNowRefresh();const n=ADL==1?1:0;if(HPL.was&&!n){try{dlcInval()}catch(e){}}HPL.was=n;Promise.resolve(hplRows()).catch(()=>{})}catch(e){}},1000);
 function menu(){
  const P=hmPrayers(),az=hmAdhkar(),city=S.city||"";
  const chips=[0,1,2,3,4,5].map(k=>{const ps=P.t[k]<new Date()?"ps":"",st=k===1?("sr "+ps):(k===P.ni?"nx":ps);return `<div class="hm-pc ${st}"><span>${NAMES[k]}</span><b>${fmt(P.t[k])}</b></div>`}).join("");
@@ -3252,6 +3252,7 @@ let PB=[];
 async function pbList(){
  const L=[],b=slB();let st={};try{st=await pmState()}catch(e){}
  if(st.n=="prompt"||st.n=="denied")L.push({k:"n",i:"🔔",t:"إشعارات التطبيق غير مفعّلة",d:"بدونها لن تصلك تنبيهات الأذكار والصلاة على النبي ﷺ ولا تذكير الوضع الصامت.",s:st.n=="denied"?"الإذن مرفوض: سيفتح إعدادات التطبيق، اختر «الإشعارات» وفعّلها ثم ارجع.":"اضغط «السماح»، ثم وافق في النافذة التي تظهر.",bt:"السماح بالإشعارات"});
+ try{const zp=window.ZadPerm;if(zp&&!(S.ad&&S.ad.on===0)){if(zp.powerSave&&zp.powerSave())L.push({k:"ps",i:"🔋",t:"وضع توفير الطاقة مفعّل",d:"يوقف التطبيق في الخلفية فقد يتأخر الأذان والتنبيهات أو لا تصل وهو مغلق.",s:"اضغط الزر وأوقف «توفير الطاقة»، أو استثنِ «زاد المسلم» منه.",bt:"فتح إعدادات توفير الطاقة"});if(zp.battery&&zp.battery()===false)L.push({k:"bo",i:"🔋",t:"التطبيق غير مستثنى من تحسين البطارية",d:"قد يوقفه النظام وهو مغلق فلا يصلك الأذان في وقته.",s:"اضغط الزر ثم اختر «السماح» أو «بلا قيود».",bt:"استثناء التطبيق من تحسين البطارية"})}}catch(e){}
  if(!S.chosen)L.push({k:"g",i:"📍",t:"الموقع غير محدّد",d:"تحتاجه مواقيت الصلاة واتجاه القبلة. ويمكنك بدلًا من ذلك اختيار مدينتك يدويًا من الإعدادات.",s:"اضغط «السماح» ثم وافق على الوصول إلى الموقع، وتأكد من تشغيل GPS.",bt:"السماح بالموقع"});
  const on=!!slS().on;
  if(b&&on){let h=false;try{h=b.has()}catch(e){}
@@ -3272,10 +3273,12 @@ async function pbFix(k){window.__pbAsk=1;const b=slB();
  try{if(k=="n"){if(typeof Notification!="undefined"&&(await zNotifPerm())=="denied"){qtoast("فعّل الإشعارات من إعدادات الهاتف ← التطبيقات ← زاد المسلم ← الإشعارات",7000)}else await pmOne("n")}
   else if(k=="g")await pmOne("g");
   else if(k=="d"&&b)b.ask();
-  else if(k=="x"&&b){if(typeof b.askExact==="function")b.askExact();else qtoast("الإعدادات ← التطبيقات ← زاد المسلم ← المنبّهات والتذكيرات",7000)}}catch(e){}
+  else if(k=="x"&&b){if(typeof b.askExact==="function")b.askExact();else qtoast("الإعدادات ← التطبيقات ← زاد المسلم ← المنبّهات والتذكيرات",7000)}
+   else if(k=="ps"&&window.ZadPerm&&ZadPerm.openPowerSaver)ZadPerm.openPowerSaver();
+   else if(k=="bo"&&window.ZadPerm)ZadPerm.askBattery()}catch(e){}
  setTimeout(pbScan,800)}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible"){setTimeout(pbScan,500)}else setTimeout(pbScan,45000)});
-setInterval(pbScan,60000);setTimeout(pbScan,1500);
+let __pbn=0;setInterval(()=>{if(document.visibilityState==="visible"||++__pbn%10==0)pbScan()},60000);setTimeout(pbScan,1500);
 
 /* ---- ورد اليوم: ٢٠ ذكرًا من الأذكار الصحيحة (نصوصها وتخريجها من «حصن المسلم» ومن كتب السنة في تراث)، لكل ذكر مسبحة ١٠٠ ويستمر العدّ بعدها ---- */
 const WRD=[
@@ -3518,8 +3521,8 @@ async function adCancelNat(){window.__adNatDis=Date.now();try{const LN=window.Ca
 const adDurN={};
 function adDurNat(id){return new Promise(r=>{if(adDurN[id])return r(adDurN[id]);try{const u=URL.createObjectURL(adBlob(id)),a=new Audio();let dn=0;const f=v=>{if(dn)return;dn=1;try{URL.revokeObjectURL(u)}catch(e){}adDurN[id]=v;r(v)};a.preload="metadata";a.onloadedmetadata=()=>f(isFinite(a.duration)&&a.duration>10?a.duration:240);a.onerror=()=>f(240);setTimeout(()=>f(240),4000);a.src=u}catch(e){r(240)}})}
 /* الأذان الأصلي يعمل من الإشعار: نُظهر زر «إيقاف الأذان» داخل التطبيق طوال مدة الأذان */
-function adNatSync(){try{if(adPlaying||document.visibilityState!="visible")return;const b=$("#adstop"),on=!!(b&&b.classList.contains("on")),pl=!!AdhanNative.nativePlaying();if(pl&&!on&&Date.now()-(window.__adNatDis||0)>8000)adBtn(1);else if(!pl&&on)adBtn(0)}catch(e){}}
-function adNatChk(n,t,c){try{if(window.AdhanNative&&typeof AdhanNative.nativePlaying=="function"){adNatSync();return}if(!adNat()||adPlaying||document.visibilityState!="visible")return;const du=adDurN[c.m];if(!du){adDurNat(c.m);return}let left=0;ADN.forEach((p,i)=>{if(!c.pr[i])return;const d=n-t[p[0]];if(d>=0&&d<du*1e3)left=Math.max(left,du*1e3-d)});const b=$("#adstop"),on=!!(b&&b.classList.contains("on"));if(left<=0){if(on)adBtn(0);return}
+function adNatSync(){try{if(adPlaying||document.visibilityState!="visible")return;const b=$("#adstop"),on=!!(b&&b.classList.contains("on")),pl=!!AdhanNative.nativePlaying();if(pl){window.__adByNat=1;if(!on&&Date.now()-(window.__adNatDis||0)>8000)adBtn(1)}else if(window.__adByNat){window.__adByNat=0;if(on)adBtn(0)}}catch(e){}}
+function adNatChk(n,t,c){try{if(window.AdhanNative&&typeof AdhanNative.nativePlaying=="function"&&AdhanNative.nativePlaying()){adNatSync();return}if(window.__adByNat)adNatSync();if(!adNat()||S.ntSnd===false||(adS().vol===0)||adPlaying||document.visibilityState!="visible")return;let du=adDurN[c.m];if(!du){adDurNat(c.m);return}du=Math.min(du,300);let left=0;ADN.forEach((p,i)=>{if(!c.pr[i])return;const d=n-t[p[0]];if(d>=0&&d<du*1e3)left=Math.max(left,du*1e3-d)});const b=$("#adstop"),on=!!(b&&b.classList.contains("on"));if(left<=0){if(on)adBtn(0);return}
  if(Date.now()-(window.__adNatDis||0)<du*1e3||window.__adNatQ)return;const LN=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;if(!LN||!LN.getDeliveredNotifications)return;window.__adNatQ=1;
  LN.getDeliveredNotifications().then(r=>{const has=((r&&r.notifications)||[]).some(x=>/حان الآن وقت صلاة/.test(x.title||""));if(adPlaying)return;if(has&&!on)adBtn(1);else if(!has&&on)adBtn(0)}).catch(()=>{}).then(()=>{window.__adNatQ=0})}catch(e){}}
 function adStop(){try{ADA.pause();ADA.removeAttribute("src");ADA.load()}catch(e){}adPlaying=0;adBtn(0);try{adCancelNat()}catch(e){}if(adUrl){try{URL.revokeObjectURL(adUrl)}catch(e){}adUrl=""}}
@@ -3558,13 +3561,13 @@ async function adPlay(label){const c=adS();adStop();const u=await adSrc();if(!u)
 setTimeout(function(){try{var B=window.AdhanScreen;if(B&&B.set){B.set("[]")}}catch(e){}},2500);
 
 /* حارس: إخفاء زر «إيقاف الأذان» إذا بقي ظاهرًا خارج وقت أي أذان والصوت متوقف (يحدث إذا فاتت الصفحة حدث انتهاء الصوت وهي في الخلفية) */
-function adSane(){const b=$("#adstop");if(!b||!b.classList.contains("on"))return;try{if(window.AdhanNative&&typeof AdhanNative.nativePlaying=="function"&&!adPlaying&&!AdhanNative.nativePlaying()&&(!ADA.src||ADA.paused||ADA.ended)){adBtn(0);return}}catch(e){}const c=adS();let win=false;if(c.on){const n=new Date(),t=times(n),du=(adDurN[c.m]||300)*1e3+6e4;ADN.forEach((p,i)=>{if(!c.pr[i])return;const d=n-t[p[0]];if(d>=0&&d<du)win=true})}
+function adSane(){const b=$("#adstop");if(!b||!b.classList.contains("on"))return;const c=adS();let win=false;if(c.on){const n=new Date(),t=times(n),du=(adDurN[c.m]||300)*1e3+6e4;ADN.forEach((p,i)=>{if(!c.pr[i])return;const d=n-t[p[0]];if(d>=0&&d<du)win=true})}
  const idle=!ADA.src||ADA.paused||ADA.ended;if(!win&&idle){adPlaying=0;adBtn(0)}}
 function adTick(){try{adSane()}catch(e){}const c=adS();if(!c.on)return;const n=new Date(),t=times(n),dk=n.toDateString();S.adl=S.adl||{};let ch=0;
  ADN.forEach((p,i)=>{if(!c.pr[i])return;const tm=t[p[0]],d=n-tm,k=dk+"|"+p[0];if(d>=0&&d<9e4&&S.adl[k]!=1){S.adl[k]=1;ch=1;Object.keys(S.adl).forEach(x=>{if(x.split("|")[0]!=dk)delete S.adl[x]});ntFire("حان الآن وقت صلاة "+p[1],"حيّ على الصلاة",k,"nt",true);if(!adNat())adPlay(p[1]);}});
  if(ch)save();try{adNatChk(n,t,c)}catch(e){}try{adArm()}catch(e){}}
 let __adArmT=null;function adArm(){clearTimeout(__adArmT);try{const c=adS();if(!c.on)return;const n=Date.now();let best=0;for(let d=0;d<2;d++){const dt=new Date();dt.setDate(dt.getDate()+d);const t=times(dt);ADN.forEach((p,i)=>{if(!c.pr[i])return;const ms=+t[p[0]];if(ms>n+50&&(!best||ms<best))best=ms})}if(best&&best-n<864e5)__adArmT=setTimeout(adTick,Math.max(0,best-Date.now())+20)}catch(e){}}
-setInterval(adTick,5000);setInterval(()=>{try{if(window.AdhanNative&&typeof AdhanNative.nativePlaying=="function")adNatSync()}catch(e){}},1500);setTimeout(()=>{try{adArm()}catch(e){}},1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")adTick()});
+setInterval(adTick,5000);setInterval(()=>{try{if(window.AdhanNative&&typeof AdhanNative.nativePlaying=="function"&&(window.__adByNat||AdhanNative.nativePlaying()))adNatSync()}catch(e){}},1500);setTimeout(()=>{try{adArm()}catch(e){}},1500);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")adTick()});
 function adSet(f,v,r){adS()[f]=v;save();if(f=="m"&&v!="custom"&&!(typeof ADEMB!="undefined"&&ADEMB[v])&&!(S.adc&&S.adc[v])&&navigator.onLine)adDl(v);if(f=="on"&&!v)adStop();if(f=="on"&&v&&ntPerm()=="default"){try{Notification.requestPermission()}catch(e){}}if(r)adR()}
 async function adFile(inp){const f=inp.files&&inp.files[0];if(!f)return;try{await idbSet("adhan:custom",f);adS().m="custom";adS().fn=f.name;save();qtoast("تم حفظ الملف.");adR()}catch(e){qtoast("تعذّر حفظ الملف على الجهاز.")}}
 function adTestN(){try{new Notification("🕌 تجربة الأذان",{body:"هكذا يصلك تنبيه الأذان بصوت المؤذن وقت الصلاة",tag:"adtest|"+Date.now(),dir:"rtl",lang:"ar"});qtoast("سيصلك إشعار الأذان بعد لحظات")}catch(e){adTest()}}
@@ -3592,6 +3595,7 @@ async function adCheck(){
  else if(st.n!="na")add("bad","إذن الإشعارات غير ممنوح","من دونه لا يصلك أي أذان في الستارة.","السماح","pmOne('n')");
  const emb=typeof ADEMB!="undefined"&&!!ADEMB[c.m];
  if(zp){
+  try{if(zp.powerSave&&zp.powerSave())add("bad","وضع توفير الطاقة مفعّل","يوقف التطبيق في الخلفية فقد يتأخر الأذان أو لا يصل وهو مغلق.","فتح الإعدادات","ZadPerm.openPowerSaver()")}catch(e){}
   chk(st.b=="granted","bad","التشغيل في الخلفية مفعّل","التشغيل في الخلفية غير مفعّل","من دونه قد يوقف الهاتف التطبيق وهو مغلق فلا يصلك الأذان.","السماح","pmOne('b')");
   chk(st.o=="granted","info","الظهور فوق التطبيقات مفعّل","الظهور فوق التطبيقات غير مفعّل","يساعد على ظهور التنبيه وتشغيل الأذان في بعض الهواتف.","السماح","pmOne('o')");
   try{chk(zp.exact(),"bad","المنبّهات الدقيقة مسموحة","المنبّهات الدقيقة غير مسموحة","من دونها قد يتأخر الأذان عن وقته أو لا يصل.","السماح","ZadPerm.askExact()")}catch(e){}

@@ -251,6 +251,26 @@ public class MainActivity extends BridgeActivity {
             }
         }
 
+        /** هل وضع «توفير الطاقة» مفعّل الآن (يقيّد عمل التطبيق في الخلفية) */
+        @JavascriptInterface
+        public boolean powerSave() {
+            try {
+                android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
+                return pm != null && pm.isPowerSaveMode();
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        /** يفتح إعدادات توفير الطاقة، وإلا إعدادات استثناء التطبيق من تحسين البطارية */
+        @JavascriptInterface
+        public boolean openPowerSaver() {
+            try {
+                if (go(new android.content.Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS))) return true;
+            } catch (Throwable ignored) { }
+            return askBattery();
+        }
+
         @JavascriptInterface
         public boolean askBattery() {
             try {

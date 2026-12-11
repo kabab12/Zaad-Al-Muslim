@@ -2128,7 +2128,7 @@ snH("«غُسْلُ يَوْمِ الْجُمُعَةِ وَاجِبٌ عَلَ�
 NTP.tabkeer={a:"nl",keep:1,i:[
 snH("«مَنِ اغْتَسَلَ يَوْمَ الْجُمُعَةِ غُسْلَ الْجَنَابَةِ ثُمَّ رَاحَ فَكَأَنَّمَا قَرَّبَ بَدَنَةً، وَمَنْ رَاحَ فِي السَّاعَةِ الثَّانِيَةِ فَكَأَنَّمَا قَرَّبَ بَقَرَةً، وَمَنْ رَاحَ فِي السَّاعَةِ الثَّالِثَةِ فَكَأَنَّمَا قَرَّبَ كَبْشًا أَقْرَنَ، وَمَنْ رَاحَ فِي السَّاعَةِ الرَّابِعَةِ فَكَأَنَّمَا قَرَّبَ دَجَاجَةً، وَمَنْ رَاحَ فِي السَّاعَةِ الْخَامِسَةِ فَكَأَنَّمَا قَرَّبَ بَيْضَةً، فَإِذَا خَرَجَ الْإِمَامُ حَضَرَتِ الْمَلَائِكَةُ يَسْتَمِعُونَ الذِّكْرَ»","متفق عليه (البخاري ٨٨١ ومسلم ٨٥٠) عن أبي هريرة"),
 snH("«إِذَا كَانَ يَوْمُ الْجُمُعَةِ كَانَ عَلَى كُلِّ بَابٍ مِنْ أَبْوَابِ الْمَسْجِدِ الْمَلَائِكَةُ يَكْتُبُونَ الْأَوَّلَ فَالْأَوَّلَ، فَإِذَا جَلَسَ الْإِمَامُ طَوَوُا الصُّحُفَ وَجَاءُوا يَسْتَمِعُونَ الذِّكْرَ»","رواه البخاري (٩٢٩) عن أبي هريرة")]};
-function nxCfg(){const x=S.nx=S.nx||{};x.q=x.q||{on:1,t:"22:30"};x.h=x.h||{on:1,off:40};x.d=x.d||{on:1,from:"08:00",to:"21:00",every:180,all:0,p:0};return x}
+function nxCfg(){const x=S.nx=S.nx||{};x.q=x.q||{on:1,t:"22:30"};x.h=x.h||{on:1,off:40};x.d=x.d||{on:0,from:"08:00",to:"21:00",every:180,all:0,p:0};if(!x.dOff1){x.dOff1=1;x.d.on=0;try{save()}catch(e){}}return x}
 function nxFlat(c){const NXX=[0,2,26,27],ks=(c.d.all?Object.keys(HD).map(Number).filter(k=>k<EVID):[...Array(34).keys()]).filter(k=>NXX.indexOf(k)<0&&!/ثوب|ثياب|لبس/.test(String(CHN(k)))),L=[];ks.forEach(k=>{if(HD[k])HD[k].forEach((x,i)=>L.push([k,i]))});return L}
 function nxQiyam(){ntFire("🌙 قيام الليل",ntMsg("qiyam"),"qiyam","qr")}
 function nxHour(){ntFire("🕌 ساعة الإجابة",ntMsg("jumua"),"jumua","c:"+NXC)}
@@ -2882,16 +2882,16 @@ async function offLoad(){
   const r=_qp.apply(this,arguments);
   try{
    const m=Math.max(1,Math.min(604,n|0||1));
-   if(qfirst){qfirst=0;setTimeout(()=>zbn("quran",3800),700)}
+   if(qfirst){qfirst=0;setTimeout(()=>zbn("quran",8000),700)}
    else if(prev!=null&&Math.abs(m-prev)==1){
     qs++;
-    if(m==prev+1&&qJuz(m)>qJuz(prev))zbn("juz",4500);
-    else if(qs%5==0)zbn("quran",3800)}
+    if(m==prev+1&&qJuz(m)>qJuz(prev))zbn("juz",9000);
+    else if(qs%5==0)zbn("quran",8000)}
   }catch(e){}
   return r};
  let ql=0;
  const _qplay=qplay;
- qplay=function(){const r=_qplay.apply(this,arguments);try{if(Date.now()-ql>6e5){ql=Date.now();zbn("listen",3800)}}catch(e){}return r};
+ qplay=function(){const r=_qplay.apply(this,arguments);try{if(Date.now()-ql>6e5){ql=Date.now();zbn("listen",8000)}}catch(e){}return r};
 })();
 
 /* ===== تسريع التقليب: طبقات مستقلة تتبع الإصبع ===== */

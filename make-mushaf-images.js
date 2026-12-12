@@ -9,7 +9,7 @@ const fs=require("fs"),path=require("path"),cp=require("child_process"),url=requ
 const arg=(k,d)=>{const a=process.argv.find(x=>x.startsWith("--"+k+"="));return a?a.split("=")[1]:d};
 const out=process.argv[2];if(!out){console.error("usage: node make-mushaf-images.js <outdir> [--z=] [--from=] [--to=]");process.exit(1)}
 const Z=(arg("z","0,1,2")).split(",").map(Number),FROM=+arg("from",1),TO=+arg("to",604),LOCAL=process.argv.includes("--local");
-const INDEX=path.resolve(arg("index",path.join(__dirname,"..","index.html")));
+const INDEX=path.resolve(arg("index",[path.join(__dirname,"..","index.html"),path.join(__dirname,"index.html"),path.join(process.cwd(),"index.html")].find(f=>fs.existsSync(f))||"index.html"));
 const Q=+arg("q",60);
 let sharp=null;try{sharp=require("sharp")}catch(e){}
 function toWebp(png,dest){

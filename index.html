@@ -1878,7 +1878,8 @@ function qcset(v){S.qcol=v;save();const q=$("#qv");if(q)q.dataset.qc=qceff();doc
 function qcCard(){const c=qcolor();return `<div class="card"><div class="lh">🎨 لون المصحف</div><div class="set" style="gap:8px;flex-wrap:wrap">${QCOL.map(x=>`<button data-qcb="${x[0]}" class="${c==x[0]?"p":""}" style="flex:1 1 28%" onclick="qcset('${x[0]}')"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${x[2]};border:1px solid #888;vertical-align:middle;margin-inline-end:6px"></i>${x[1]}</button>`).join("")}</div></div>`}
 /* ---- المصحف بصور جاهزة: z0 الحجم الأصلي، z1 تكبير، z2 تكبير كبير. تُنزَّل الصفحة مرة واحدة وتُحفظ في الهاتف ---- */
 const QIB="__QIMG_BASE__",QIJ={},QIM={},QIMF={},QIMP={},QIMO=[];
-const qimOn=()=>S.qimg!==false&&QIB.indexOf("__")!==0;
+let QIMD=0;try{QIMD=+localStorage.getItem("zqimd")||0}catch(e){}
+const qimOn=()=>S.qimg!==false&&QIB.indexOf("__")!==0&&Date.now()-QIMD>6*36e5;
 const qimK=n=>"z"+Math.max(0,Math.min(2,S.qz|0))+"/"+String(n).padStart(3,"0")+".webp";
 function qimLoad(k){
  if(QIM[k])return Promise.resolve(QIM[k]);
@@ -1888,7 +1889,7 @@ function qimLoad(k){
   try{b=await idbGet("qi:"+k)}catch(e){}
   if(!b&&navigator.onLine!==false){
    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
-   try{const r=await fetch(QIB+"/"+k,{signal:ac.signal});if(r.ok){const x=await r.blob();if(x.size>500){b=x;try{await idbSet("qi:"+k,b)}catch(e){}}}}catch(e){}
+   try{const r=await fetch(QIB+"/"+k,{signal:ac.signal});if(r.status==404&&!QIM[k]){QIMD=Date.now();try{localStorage.setItem("zqimd",QIMD)}catch(e){}}if(r.ok){try{localStorage.removeItem("zqimd");QIMD=0}catch(e){}const x=await r.blob();if(x.size>500){b=x;try{await idbSet("qi:"+k,b)}catch(e){}}}}catch(e){}
    clearTimeout(tm)}
   if(b){let j=null;
    try{j=await idbGet("qj:"+k)}catch(e){}

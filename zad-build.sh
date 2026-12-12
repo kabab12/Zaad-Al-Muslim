@@ -25,10 +25,6 @@ for f in "$SRC"/icon-*.png; do
 done
 
 test -f web_out/index.html
-# Mushaf images: point the app at the images branch of this repository (built by the "Build Mushaf images" workflow)
-QB="${QIMG_BASE:-}"
-if [ -z "$QB" ] && [ -n "${GITHUB_REPOSITORY:-}" ]; then QB="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/mushaf-images"; fi
-if [ -n "$QB" ]; then sed -i "s#__QIMG_BASE__#${QB}#" web_out/index.html; echo "Mushaf images base: $QB"; fi
 rm -rf www && mv web_out www
 
 # ---- 2) packages ----

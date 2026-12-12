@@ -970,7 +970,13 @@ button.gdl{background:#1e9e57;color:#fff;border-color:#1e9e57;font-weight:bold}b
 .hpr .dli{flex:1;min-width:0}.hpa{display:flex;align-items:center;gap:6px;flex:none}
 .hpp{padding:8px 10px;font-size:.85em;border-radius:12px}.hpm{padding:8px 9px;border-radius:12px;font-size:1em}
 .hpok{color:var(--ac);font-weight:700;padding:0 6px}
-</style><style id="qcol-css">/* ألوان المصحف: الأبيض هو الأساس */
+</style><style id="qcol-css">/* المصحف بالصور (٣ درجات) */
+#qtx.qimg{font-size:0;line-height:0;min-height:0}
+#qtx.qimg img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none;user-select:none}
+#qtx.qimg{position:relative;isolation:isolate}
+#qtx.qimg .v,#qtx.qimg .qbs{position:absolute;display:block;font-size:0;-webkit-text-stroke:0;pointer-events:auto;border-radius:4px}
+#qv[data-qc="dark"] #qtx.qimg img{filter:invert(.92) hue-rotate(180deg)}
+/* ألوان المصحف: الأبيض هو الأساس */
 html:root #qv[data-qc="white"]{--qbg:#ffffff;--qtx:#000;--qg:#8d6c49;--qg2:#d9d2c6;--qfill:#efeae2;--qcart:#f7f4ee;--qhd:#8d6c49;--qmk:#3d2b1d;--qsel:rgba(141,108,73,.22);--qpl:rgba(15,107,79,.22);}
 html:root #qv[data-qc="cream"]{--qbg:#fff9f1;--qtx:#17140f;--qg:#a98b5d;--qg2:#d2c09d;--qfill:#eadfca;--qcart:#f6efe1;--qhd:#b09b74;--qmk:#4b3b24;--qsel:rgba(169,139,93,.30);--qpl:rgba(15,107,79,.24);}
 html:root #qv[data-qc="gray"]{--qbg:#d1ccc6;--qtx:#000;--qg:#8d6c49;--qg2:#b9a791;--qfill:#c5bbaf;--qcart:#cbc1b4;--qhd:#8d6c49;--qmk:#3d2b1d;--qsel:rgba(141,108,73,.26);--qpl:rgba(15,107,79,.24);}
@@ -1870,6 +1876,47 @@ const qcolor=()=>QCOL.some(c=>c[0]==S.qcol)?S.qcol:"white";
 function qceff(){let dk=false;try{const T=S.theme||"auto";dk=T=="dark"||(T=="auto"&&matchMedia("(prefers-color-scheme:dark)").matches)}catch(e){}return dk?"dark":qcolor()}
 function qcset(v){S.qcol=v;save();const q=$("#qv");if(q)q.dataset.qc=qceff();document.querySelectorAll("[data-qcb]").forEach(b=>b.classList.toggle("p",b.dataset.qcb==qcolor()))}
 function qcCard(){const c=qcolor();return `<div class="card"><div class="lh">🎨 لون المصحف</div><div class="set" style="gap:8px;flex-wrap:wrap">${QCOL.map(x=>`<button data-qcb="${x[0]}" class="${c==x[0]?"p":""}" style="flex:1 1 28%" onclick="qcset('${x[0]}')"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${x[2]};border:1px solid #888;vertical-align:middle;margin-inline-end:6px"></i>${x[1]}</button>`).join("")}</div></div>`}
+/* ---- المصحف بصور جاهزة: z0 الحجم الأصلي، z1 تكبير، z2 تكبير كبير. تُنزَّل الصفحة مرة واحدة وتُحفظ في الهاتف ---- */
+const QIB="__QIMG_BASE__",QIJ={},QIM={},QIMF={},QIMP={},QIMO=[];
+const qimOn=()=>S.qimg!==false&&QIB.indexOf("__")!==0;
+const qimK=n=>"z"+Math.max(0,Math.min(2,S.qz|0))+"/"+String(n).padStart(3,"0")+".webp";
+function qimLoad(k){
+ if(QIM[k])return Promise.resolve(QIM[k]);
+ if(QIMP[k])return QIMP[k];
+ return QIMP[k]=(async()=>{
+  let b=null;
+  try{b=await idbGet("qi:"+k)}catch(e){}
+  if(!b&&navigator.onLine!==false){
+   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
+   try{const r=await fetch(QIB+"/"+k,{signal:ac.signal});if(r.ok){const x=await r.blob();if(x.size>500){b=x;try{await idbSet("qi:"+k,b)}catch(e){}}}}catch(e){}
+   clearTimeout(tm)}
+  if(b){let j=null;
+   try{j=await idbGet("qj:"+k)}catch(e){}
+   if(!j&&navigator.onLine!==false){try{const r=await fetch(QIB+"/"+k.replace(/\.webp$/,".json"));if(r.ok){j=await r.json();if(Array.isArray(j))try{await idbSet("qj:"+k,j)}catch(e){}}}catch(e){}}
+   QIJ[k]=Array.isArray(j)?j:null}
+  delete QIMP[k];
+  if(b){const u=URL.createObjectURL(b);QIM[k]=u;QIMO.push(k);while(QIMO.length>18){const o=QIMO.shift();try{URL.revokeObjectURL(QIM[o])}catch(e){}delete QIM[o]}return u}
+  QIMF[k]=Date.now();return null})()}
+function qimOv(tx,k){
+ tx.querySelectorAll(".v,.qbs").forEach(x=>x.remove());
+ const j=QIJ[k];if(!j||tx._qk!==k)return;
+ const f=document.createDocumentFragment();
+ j.forEach(r=>{const e=document.createElement("span");
+  if(r[2]==-2){e.className="qbs";e.dataset.s=r[0]}else{e.className=r[2]==-1?"v vn":"v";e.dataset.s=r[0];e.dataset.a=r[1];if(r[2]>=0)e.dataset.w=r[2]}
+  e.style.cssText="left:"+r[3]+"%;top:"+r[4]+"%;width:"+r[5]+"%;height:"+r[6]+"%";f.appendChild(e)});
+ tx.appendChild(f);try{qsel();qhl()}catch(e){}}
+function qimTry(tx,pg){
+ if(!qimOn())return false;
+ const n=QL.n,k=qimK(n);
+ if(QIMF[k]&&Date.now()-QIMF[k]<20000)return false;
+ if(!(tx._qk===k&&tx.className==="qimg"&&tx.firstChild&&(!QIM[k]||tx.firstChild.src===QIM[k]))){
+  tx._sg=null;tx._sb=null;tx._qk=k;tx.style.cssText="";tx.className="qimg";
+  const im=document.createElement("img");im.alt="";im.draggable=false;if(QIM[k])im.src=QIM[k];
+  tx.innerHTML="";tx.appendChild(im);if(QIM[k])qimOv(tx,k);
+  if(!QIM[k])qimLoad(k).then(u=>{if(tx._qk!==k)return;if(u){im.src=u;qimOv(tx,k)}else if(QL.n==n)qlay()})}
+ if(QL.sn!==n){pg.scrollTop=0;pg.scrollLeft=0;QL.sn=n}
+ clearTimeout(qimTry._t);qimTry._t=setTimeout(()=>{[n+1,n-1,n+2].forEach(m=>{if(m<1||m>604)return;const kk=qimK(m);if(!QIM[kk]&&!QIMP[kk]&&!(QIMF[kk]&&Date.now()-QIMF[kk]<20000))qimLoad(kk)})},500);
+ return true}
 const QZS=[1,1.42,1.9],QZ=()=>Math.max(0,Math.min(2,S.qz|0)),QZF=()=>1;
 const qrd=()=>QST()=="read";
 /* التكبير: تقطيع الأسطر وتمرير عمودي مع بقاء شكل الخط كما في الصفحة الأصلية؛ تعديلات الشكل الخاصة بنمط القراءة (#qv.qrd) لا تنطبق عليه */
@@ -1891,6 +1938,7 @@ function qlay(){
  try{if(!ASC.keep)document.querySelectorAll("#qpg .asn").forEach(x=>x.remove())}catch(e){}
  const pg=$("#qpg"),tx=$("#qtx");if(!pg||!tx||!QL.b)return;
  tx.style.width="";const z=QZF(),pcs=getComputedStyle(pg),H=(pg.clientHeight-(parseFloat(pcs.paddingTop)||0)-(parseFloat(pcs.paddingBottom)||0))*z,W=tx.clientWidth*z;if(!H||!W)return;{const q0=$("#qv");if(q0){q0.classList.toggle("qrd",qrd());q0.classList.toggle("qzs",qrl()&&!qrd())}}
+ if(qimTry(tx,pg))return;
  let _sg=null;try{_sg=qlSig(pg,W,H)}catch(e){}
  if(_sg){
   if(tx._sg===_sg&&tx._sb===QL.b)return;
@@ -2219,6 +2267,12 @@ function qhl(){
 function qband(){
  document.querySelectorAll("#qtx .qband").forEach(x=>x.remove());
  if(!AP.on||AP.bs)return;
+ {const tq=document.querySelector("#qtx.qimg");if(tq){
+  const els=[...tq.querySelectorAll(`.v[data-s="${AP.s}"][data-a="${AP.a}"]`)].map(e=>{const T=parseFloat(e.style.top),H=parseFloat(e.style.height);return{e,L:parseFloat(e.style.left),W:parseFloat(e.style.width),T,H,c:T+H/2}}).sort((a,b)=>a.c-b.c);
+  const G=[];els.forEach(x=>{const g=G[G.length-1];if(g&&Math.abs(x.c-g.c)<1.6){g.m.push(x)}else G.push({c:x.c,m:[x]})});
+  G.forEach(g=>{let l=1e9,r=-1e9,t=1e9,b=-1e9;g.m.forEach(x=>{l=Math.min(l,x.L);r=Math.max(r,x.L+x.W);t=Math.min(t,x.T);b=Math.max(b,x.T+x.H)});
+   const d=document.createElement("div");d.className="qband";d.style.cssText="left:"+l+"%;width:"+(r-l)+"%;top:"+(t-.6)+"%;height:"+(b-t+1.2)+"%";tq.appendChild(d)});
+  return}}
  const all=[...document.querySelectorAll(`#qtx .v[data-s="${AP.s}"][data-a="${AP.a}"]`)],ls=new Set(all.map(x=>x.closest(".ml")).filter(Boolean));
  ls.forEach(ln=>{
   const sp=all.filter(x=>x.closest(".ml")===ln);if(!sp.length)return;
@@ -2505,7 +2559,7 @@ function qsrun(){
 function qsgo(s,a){const p=qPageOf(s,a);qafter=()=>{qp(p);QS={s,a};qlsave(s,a,p);qmenu(2);qsel()};qpop()}
 function qset(){
   const sw=(t,k,f)=>`<div class="set"><span>${t}</span><input type="checkbox" ${S[k]!==false?"checked":""} onchange="S.${k}=this.checked;save();${f}" style="width:24px;height:24px"></div>`;
-  qshow("qo-st","الضبط",`<div class="card"><div class="set"><span>المظهر</span></div><div style="display:flex;gap:6px">${[["auto","تلقائي"],["light","فاتح"],["dark","مظلم"]].map(t=>`<button style="flex:1;${(S.theme||"auto")==t[0]?"background:var(--ac);color:#fff":""}" onclick="qth('${t[0]}')">${t[1]}</button>`).join("")}</div><div class="mu" style="margin-top:6px;font-size:.8em">«تلقائي» يتبع وضع الجهاز</div></div>${qcCard()}<div class="card"><div class="set"><span>ملء الشاشة (إخفاء شريط الحالة والأزرار)</span><input type="checkbox" ${fsWant()?"checked":""} onchange="fsSet(this.checked)" style="width:24px;height:24px"></div>${sw("إبقاء الشاشة مضاءة","wake","this.checked?wakeOn():wakeOff()")}${sw("متابعة الصفحة مع التلاوة","qfollow","")}</div><div class="card" style="display:flex;flex-direction:column;gap:8px"><button onclick="ascOpen()">⇣ التمرير التلقائي (السرعة والتشغيل)</button><button onclick="qlisten()">🎧 الاستماع والقرّاء والتنزيل</button><button onclick="qlib()">📚 المكتبة (التفاسير)</button><button onclick="pmGate(1)">🔐 الأذونات</button><button onclick="qdiag()">🔔 اختبار إشعار الصوت</button><button onclick="qshare()">📤 مشاركة</button><button onclick="qexit()">الخروج من المصحف</button></div>`)}
+  qshow("qo-st","الضبط",`<div class="card"><div class="set"><span>المظهر</span></div><div style="display:flex;gap:6px">${[["auto","تلقائي"],["light","فاتح"],["dark","مظلم"]].map(t=>`<button style="flex:1;${(S.theme||"auto")==t[0]?"background:var(--ac);color:#fff":""}" onclick="qth('${t[0]}')">${t[1]}</button>`).join("")}</div><div class="mu" style="margin-top:6px;font-size:.8em">«تلقائي» يتبع وضع الجهاز</div></div>${qcCard()}<div class="card"><div class="set"><span>ملء الشاشة (إخفاء شريط الحالة والأزرار)</span><input type="checkbox" ${fsWant()?"checked":""} onchange="fsSet(this.checked)" style="width:24px;height:24px"></div>${sw("إبقاء الشاشة مضاءة","wake","this.checked?wakeOn():wakeOff()")}${sw("متابعة الصفحة مع التلاوة","qfollow","")}${QIB.indexOf("__")!==0?sw("عرض المصحف بالصور (أخف وأسرع)","qimg","QL.sn=0;try{$('#qtx')._qk=null}catch(e){}qlay()"):""}</div><div class="card" style="display:flex;flex-direction:column;gap:8px"><button onclick="ascOpen()">⇣ التمرير التلقائي (السرعة والتشغيل)</button><button onclick="qlisten()">🎧 الاستماع والقرّاء والتنزيل</button><button onclick="qlib()">📚 المكتبة (التفاسير)</button><button onclick="pmGate(1)">🔐 الأذونات</button><button onclick="qdiag()">🔔 اختبار إشعار الصوت</button><button onclick="qshare()">📤 مشاركة</button><button onclick="qexit()">الخروج من المصحف</button></div>`)}
 
 /* ---- طلب الأذونات مبكرًا عند فتح التطبيق ---- */
 let PMS=0,PMFULL=0,PMCHAIN=0,PMTRY={};
